@@ -14,7 +14,7 @@ El conjunto de la ULB (Universidad Libre de Bruselas) recoge compras con tarjeta
 
 Tiene pocas columnas. `Time` son los segundos desde la primera compra del fichero, no la hora del día. De `V1` a `V28` está lo que el banco sabía de cada compra, pero transformado con PCA para anonimizarlo, así que no se sabe qué es cada una. `Amount` es el importe y `Class` dice si es fraude (1) o no (0). En mis ficheros la he llamado `es_fraude`.
 
-Al revisarlo encontré 1.081 compras repetidas, 1.825 compras de 0 euros y ningún valor vacío. Lo que no tiene es un identificador de tarjeta o de cliente, así que no se puede seguir el historial de nadie.
+Al revisarlo encontré 1.081 compras repetidas, 1.825 compras de 0 euros y ningún valor vacío. Lo que no tiene es un identificador de tarjeta o de cliente, así que no se puede seguir el historial de nadie. Y hay una pega de origen: la ULB calculó el PCA con todas las compras, también las que yo dejo para la prueba final. Es una pequeña fuga que no se puede arreglar y que cuento en `modelo_tarjetas.md`.
 
 ## Las transferencias
 
@@ -64,14 +64,14 @@ Con el diseño creo las reglas y entreno el modelo, con el ajuste elijo entre op
 
 ## Las etiquetas, bajo llave
 
-Lo que más puede estropear el trabajo es que una regla acierte porque, de alguna manera, ha visto la etiqueta. Para que no pase, las etiquetas solo se pueden pedir a través de `src/fraudguard/etiquetas/`, y las reglas tienen prohibido usar ese módulo, ni directamente ni a través de otro. Esto lo vigila import-linter (`uv run lint-imports`) y lo repiten las pruebas de `pruebas/test_candado.py`, que además comprueban que ningún otro fichero nombra la carpeta de etiquetas, que los datos preparados no llevan ninguna columna de etiqueta y que el `id` no arrastra el orden del fichero.
+Lo que más puede estropear el trabajo es que una regla acierte porque, de alguna manera, ha visto la etiqueta. Para que no pase, las etiquetas solo se pueden pedir a través de `src/fraudguard/etiquetas/`, y ningún otro módulo del código puede usarlo, ni directamente ni a través de otro: solo los pasos, y diciendo para qué. Esto lo vigila import-linter (`uv run lint-imports`) y lo repiten las pruebas de `pruebas/test_candado.py`, que además comprueban que ningún otro fichero nombra la carpeta de etiquetas, que los datos preparados no llevan ninguna columna de etiqueta y que el `id` no arrastra el orden del fichero.
 
 Cada vez que se piden etiquetas hay que decir para qué, y queda apuntado en `registro/accesos_etiquetas.csv`. La prueba final sigue sellada igual que en los datos. Cuando haga la primera regla le añadiré otra prueba: tiene que dar exactamente lo mismo aunque se barajen las etiquetas, se cambien los `id` o falte la carpeta de etiquetas.
 
 ## Herramientas
 
-Trabajo con Python 3.12 y uv, que me deja el entorno (`entornoFDTFG`) con las versiones exactas de cada librería. Para leer y preparar los datos uso DuckDB, que va por trozos sin cargarlo todo en memoria, y lo guardo en Parquet. Para las tablas uso pandas, para las pruebas pytest, import-linter para vigilar que las reglas no vean las etiquetas, y Git con GitHub para las versiones. Para el modelo de tarjetas usaré scikit-learn, XGBoost y SHAP.
+Trabajo con Python 3.12 y uv, que me deja el entorno (`entornoFDTFG`) con las versiones exactas de cada librería. Para leer y preparar los datos uso DuckDB, que va por trozos sin cargarlo todo en memoria, y lo guardo en Parquet. Para las tablas uso pandas, para las pruebas pytest, import-linter para vigilar que las reglas no vean las etiquetas, y Git con GitHub para las versiones. Para el modelo de tarjetas uso scikit-learn, XGBoost y SHAP, y matplotlib para las gráficas.
 
 ## Dónde está cada cosa
 
-En GitHub está el código (`src/fraudguard/`), los scripts (`pasos/`), las pruebas (`pruebas/`), el registro (`registro/`) y la documentación (`documentacion/`). La carpeta `datos/` no se sube porque pesa varios gigas, pero se puede regenerar entera: basta con descargar los ficheros de Kaggle en `datos/originales/` y ejecutar los pasos del 1 al 4.
+En GitHub está el código (`src/fraudguard/`), los scripts (`pasos/`), las pruebas (`pruebas/`), el registro (`registro/`), los resultados (`experimentos/`) y la documentación (`documentacion/`). La carpeta `datos/` no se sube porque pesa varios gigas, pero se puede regenerar entera: basta con descargar los ficheros de Kaggle en `datos/originales/` y ejecutar los pasos del 1 al 4.

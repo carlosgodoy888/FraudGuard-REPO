@@ -21,15 +21,15 @@ build-backend = "uv_build"
 [tool.pytest.ini_options]
 testpaths = ["pruebas"]
 
-# Las reglas de blanqueo (y la carga de datos) no pueden ver las etiquetas,
-# ni directamente ni a través de otro módulo
+# Ningún módulo puede ver las etiquetas, ni directamente ni a través de otro.
+# Solo las piden los pasos, por la puerta de fraudguard.etiquetas y con su motivo.
 [tool.importlinter]
 root_package = "fraudguard"
 
 [[tool.importlinter.contracts]]
-name = "Las reglas no ven las etiquetas"
+name = "Solo los pasos piden las etiquetas"
 type = "forbidden"
-source_modules = ["fraudguard.reglas", "fraudguard.carga"]
+source_modules = ["fraudguard.reglas", "fraudguard.carga", "fraudguard.tarjetas", "fraudguard.evaluacion"]
 forbidden_modules = ["fraudguard.etiquetas"]
 
 [dependency-groups]
