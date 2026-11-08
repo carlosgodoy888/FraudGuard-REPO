@@ -1,0 +1,14 @@
+candidato,familia,sencillez,pr_auc,roc_auc,precision_100,exhaustividad_100,pr_auc_semilla_min,pr_auc_semilla_max
+suelo,suelo,0,0.001,0.5,0.001,0.0018,,
+logistica_C0.01_sin_compensar,logistica,1,0.6566,0.9722,0.45,0.7895,,
+logistica_C0.01_compensada,logistica,1,0.7295,0.9695,0.44,0.7719,,
+logistica_C0.1_sin_compensar,logistica,1,0.6326,0.9697,0.45,0.7895,,
+logistica_C0.1_compensada,logistica,1,0.7519,0.9691,0.44,0.7719,,
+logistica_C1_sin_compensar,logistica,1,0.6236,0.9681,0.45,0.7895,,
+logistica_C1_compensada,logistica,1,0.7532,0.9691,0.44,0.7719,,
+xgboost_prof3_peso_1,xgboost,2,0.782,0.9817,0.45,0.7895,0.7668,0.7812
+xgboost_prof3_peso_raiz,xgboost,2,0.7804,0.9804,0.45,0.7895,0.7756,0.7844
+xgboost_prof3_peso_proporcion,xgboost,2,0.7689,0.9747,0.45,0.7895,0.7577,0.7719
+xgboost_prof6_peso_1,xgboost,3,0.7877,0.9818,0.45,0.7895,0.7762,0.7909
+xgboost_prof6_peso_raiz,xgboost,3,0.787,0.9819,0.45,0.7895,0.7832,0.7875
+xgboost_prof6_peso_proporcion,xgboost,3,0.7926,0.9822,0.45,0.7895,0.7834,0.8028

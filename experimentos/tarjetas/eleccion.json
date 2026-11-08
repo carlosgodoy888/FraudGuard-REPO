@@ -1,0 +1,32 @@
+{
+  "elegido": "xgboost_prof3_peso_1",
+  "candidato": {
+    "nombre": "xgboost_prof3_peso_1",
+    "familia": "xgboost",
+    "sencillez": 2,
+    "profundidad": 3,
+    "peso": "1"
+  },
+  "pr_auc_ajuste": 0.782,
+  "mejor_en_ajuste": "xgboost_prof6_peso_proporcion",
+  "comparaciones": [
+    {
+      "sencillo": "logistica_C1_compensada",
+      "diferencia": 0.0394,
+      "inf": 0.0141,
+      "sup": 0.071
+    },
+    {
+      "sencillo": "xgboost_prof3_peso_1",
+      "diferencia": 0.0106,
+      "inf": -0.0047,
+      "sup": 0.0284
+    }
+  ],
+  "regla": "Gana la PR-AUC más alta en ajuste. Pero si un modelo más sencillo no es claramente peor (el intervalo del 95 % de la diferencia, con 1.000 remuestreos, incluye el cero), gana el sencillo.",
+  "fraudes": {
+    "diseño": 342,
+    "ajuste": 57
+  },
+  "fecha": "2026-11-08T18:03:46"
+}
