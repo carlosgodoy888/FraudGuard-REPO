@@ -6,7 +6,14 @@ FraudGuard detecta fraude con tarjeta y blanqueo de capitales, y explica cada al
 
 ## Estado
 
-En desarrollo. Los datos ya están preparados y explicados en `documentacion/datos.md`. El modelo de fraude con tarjeta está hecho y probado (`documentacion/modelo_tarjetas.md`). El plan para evaluar las reglas de blanqueo está escrito (`documentacion/plan_evaluacion.md`). Ahora: la memoria v0.
+En desarrollo. Los datos están preparados, el modelo de fraude con tarjeta está hecho y probado (PR-AUC de 0,79 en la prueba final) y el plan para evaluar las reglas de blanqueo está escrito. Ahora: las reglas de blanqueo.
+
+## Documentación
+
+- `documentacion/datos.md`: qué datos uso y qué les he hecho.
+- `documentacion/calidad_datos.md`: las cifras de calidad, generadas por el paso 3.
+- `documentacion/modelo_tarjetas.md`: cómo elegí y probé el modelo de tarjetas, y qué salió.
+- `documentacion/plan_evaluacion.md`: cómo voy a medir las reglas de blanqueo, decidido antes de hacerlas.
 
 ## Instalación
 
@@ -23,6 +30,21 @@ No están en el repositorio. Se descargan de Kaggle y se guardan en `datos/origi
 
 - `ulb/creditcard.csv`: Credit Card Fraud Detection (ULB).
 - `ibm_aml/`: HI-Small, LI-Small y HI-Medium de IBM Transactions for Anti Money Laundering (versión 8).
+
+## Cómo se reproduce
+
+Con los datos ya en `datos/originales/`, los pasos van en orden:
+
+```bash
+uv run python pasos/01_registrar_datos.py
+uv run python pasos/02_pasar_a_parquet.py
+uv run python pasos/03_informe_calidad.py
+uv run python pasos/04_limpiar_y_repartir.py
+uv run pytest
+uv run lint-imports
+```
+
+Los pasos 5 y 6 eligen y prueban el modelo de tarjetas. El 6 ya se ejecutó y no se puede repetir: la prueba final solo se abre una vez.
 
 ## Carpetas
 

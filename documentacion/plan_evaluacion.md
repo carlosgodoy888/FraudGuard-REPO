@@ -71,24 +71,30 @@ LI-Small y HI-Medium se preparan con los pasos 2 y 4 sin mirar etiquetas y queda
 
 Los parámetros se fijan en diseño y cada regla se apunta en `registro/reglas.csv` antes de medirla, también las que fallen.
 
-| Código | Regla | Qué busca | Patrón del simulador | Indicador del catálogo de 2024 |
+| Código | Regla | Qué busca | Patrón del simulador | Indicador del catálogo |
 | --- | --- | --- | --- | --- |
-| R01 | Ida y vuelta | A envía a B y B le devuelve un importe parecido en pocos días | Ciclo (de dos cuentas) | Sin indicador |
-| R02 | Ciclo en orden | A→B→…→A, de 3 a 5 saltos, cada uno después del anterior | Ciclo | Sin indicador |
-| R03 | Salto de moneda | Una cuenta recibe en una moneda y reenvía en otra en menos de un día | Ninguno concreto | Sin indicador (el catálogo solo habla de cambios de moneda en efectivo) |
-| R04 | Paso rápido | Una cuenta recibe y reenvía casi todo en menos de un día | Random y stack | «Cuentas que registran como única actividad la recepción de transferencias de fondos procedentes de terceros» |
-| R05 | Abanico de entrada | Muchos orígenes distintos en pocos días | Fan-in | Cuentas que reciben fondos «desde múltiples ordenantes hacia un mismo beneficiario» |
+| R01 | Ida y vuelta | A envía a B y B le devuelve un importe parecido en pocos días | Ciclo (de dos cuentas) | No lo recoge |
+| R02 | Ciclo en orden | A→B→…→A, de 3 a 5 saltos, cada uno después del anterior | Ciclo | No lo recoge |
+| R03 | Salto de moneda | Una cuenta recibe en una moneda y reenvía en otra en menos de un día | Ninguno concreto | No lo recoge |
+| R04 | Paso rápido | Una cuenta recibe y reenvía casi todo en menos de un día | Random y stack | Cuenta que solo recibe de terceros |
+| R05 | Abanico de entrada | Muchos orígenes distintos en pocos días | Fan-in | Muchos ordenantes, un beneficiario |
 | R06 | Abanico de entrada con contexto | R05, pero con relaciones nuevas y moneda no habitual en la cuenta | Fan-in | El mismo que R05 |
-| R07 | Abanico de salida | Muchos destinos distintos en pocos días | Fan-out | Cuentas que canalizan los fondos de un ordenante «hacia múltiples beneficiarios» |
+| R07 | Abanico de salida | Muchos destinos distintos en pocos días | Fan-out | Un ordenante, muchos beneficiarios |
 | R08 | Abanico de salida con contexto | R07, pero con destinos nuevos | Fan-out | El mismo que R07 |
-| R09 | Reparto y reunión | A reparte entre varias cuentas que vuelven a juntarlo en C | Scatter-gather | Sin indicador propio (combina los de R05 y R07) |
-| R10 | Reunión y reparto | Varias cuentas juntan dinero en B, que lo reparte entre otras | Gather-scatter | Sin indicador propio (combina los de R05 y R07) |
-| R11 | Cadena | A→B→C→D con importes parecidos y cada paso rápido | Stack y random | Sin indicador propio (cada eslabón se parece al de R04) |
-| R12 | Troceo | Varias transferencias al mismo destino justo por debajo de un umbral | Ninguno (el simulador no trocea) | Fraccionamiento: «varias operaciones del mismo tipo» de un mismo cliente o de varios coordinados |
-| R13 | Contagio | Transferencias de cuentas, o de cuentas de su misma entidad, que ya saltaron antes en otra regla | Ninguno (va a por el blanqueo sin patrón) | Sin indicador (es revisar toda la actividad del cliente) |
+| R09 | Reparto y reunión | A reparte entre varias cuentas que vuelven a juntarlo en C | Scatter-gather | Combina los dos anteriores |
+| R10 | Reunión y reparto | Varias cuentas juntan dinero en B, que lo reparte entre otras | Gather-scatter | Combina los dos anteriores |
+| R11 | Cadena | A→B→C→D con importes parecidos y cada paso rápido | Stack y random | Como R04, en cada eslabón |
+| R12 | Troceo | Varias transferencias al mismo destino justo por debajo de un umbral | Ninguno (el simulador no trocea) | Fraccionamiento |
+| R13 | Contagio | Transferencias de cuentas, o de cuentas de su misma entidad, que ya saltaron antes en otra regla | Ninguno (va a por el blanqueo sin patrón) | No lo recoge (es revisar toda la actividad del cliente) |
 | R00 | Referencia ingenua | El 10 % de transferencias más grandes | Ninguno | Solo para comparar |
 
-Los indicadores son los del *Catálogo de indicadores de riesgo 2024: entidades de crédito* de la Comisión de Prevención del Blanqueo de Capitales e Infracciones Monetarias. El catálogo no numera sus indicadores, así que cito el texto; salvo el de R12, todos están en el apartado «En la operativa con cuentas y depósitos». Varias reglas no tienen indicador explícito (los ciclos, la ida y vuelta, el salto de moneda o las cadenas), y lo diré tal cual: también es un dato saber qué formas del blanqueo se quedan fuera del catálogo. El patrón bipartite del simulador no tiene regla propia; lo cubren en parte R09 y R10.
+Los indicadores son los del *Catálogo de indicadores de riesgo 2024: entidades de crédito* de la Comisión de Prevención del Blanqueo de Capitales e Infracciones Monetarias. El catálogo no los numera, así que en la tabla les pongo un nombre corto y aquí va lo que dice cada uno:
+
+- **Cuenta que solo recibe de terceros** (apartado «En la operativa con cuentas y depósitos»): «Cuentas que registran como única actividad la recepción de transferencias de fondos procedentes de terceros».
+- **Muchos ordenantes, un beneficiario** y **un ordenante, muchos beneficiarios** (mismo apartado): cuentas que canalizan los fondos de un ordenante «hacia múltiples beneficiarios» o que los reciben «desde múltiples ordenantes hacia un mismo beneficiario».
+- **Fraccionamiento** (apartado «De fraccionamiento de las operaciones»): «La realización por un mismo cliente, o por varios que actúan de forma coordinada, de varias operaciones del mismo tipo».
+
+Del salto de moneda, el catálogo solo recoge los cambios de moneda en efectivo, no en transferencias. Varias reglas no tienen indicador explícito (los ciclos, la ida y vuelta, el salto de moneda o las cadenas), y lo diré tal cual: también es un dato saber qué formas del blanqueo se quedan fuera del catálogo. El patrón bipartite del simulador no tiene regla propia; lo cubren en parte R09 y R10.
 
 R12 espero que falle, porque el troceo no está entre los patrones del simulador; si falla, también es un resultado. R13 es la apuesta nueva: en el simulador, cada organización criminal controla todas las cuentas de sus patrones, y su blanqueo «sin patrón» son sus otros pagos. Revisar toda la actividad de un cliente que ya ha saltado es lo que hace un banco de verdad, y es la única forma razonable de llegar al casi 40 % de blanqueo que ninguna regla de patrones ve. La cuenta dormida que se despierta (el catálogo sí la recoge: «Cuentas que permanecen inactivas durante un tiempo» y que de pronto empiezan a moverse) la dejo fuera, porque con 10 días no se puede definir «dormida» en serio.
 
