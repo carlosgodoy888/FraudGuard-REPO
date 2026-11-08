@@ -1,0 +1,11 @@
+conjunto,fichero,bytes,filas,sha256,origen,version,fecha_registro
+ibm_aml,HI-Medium_Patterns.txt,2279574,31011,d612cd7ed6f7761c0e36f3b788dfbae68aa0842c77145b192c777c22daba5c9f,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,HI-Medium_Trans.csv,3031783420,31898238,3126afb8155e7c8815d62bc5370549a7b5ae6bf7dfe872b3cd7813e66a3d7ff5,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,HI-Medium_accounts.csv,145008642,2087786,0fb441d31df9ca0868803eebce718b7e85a4e385334222427c400a5ba64475f9,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,HI-Small_Patterns.txt,323844,4319,2c546b5ce6009e73851f0139af053cf845f08bf92f3bc82fe1eb937dec2ef39b,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,HI-Small_Trans.csv,475664283,5078345,b19d39f515523373f991b689c07e11e7b0b95c17a2c27a87d91584ae16c5b040,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,HI-Small_accounts.csv,34053187,518581,786808526e33cfc441212dd6fccda7edfc24172149bed59c6ef59b186836b014,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,LI-Small_Patterns.txt,99156,1374,734c15b7ff4be1a04a3529bd1524b92c1e8b62289d3ce4881423596ee47a208f,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,LI-Small_Trans.csv,650422357,6924049,f7a9940339c78b5d1476071505b5867c0f5319640b9c4279d13f531bf965319d,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ibm_aml,LI-Small_accounts.csv,47248016,712688,f51322afe81859fefc58b09cae6068dbdacce78cd9dfb9ef2b693e5190ec4718,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
+ulb,creditcard.csv,150828752,284807,76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89,kaggle.com/datasets/mlg-ulb/creditcardfraud,3,2026-11-08
