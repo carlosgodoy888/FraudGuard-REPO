@@ -58,6 +58,20 @@ def guardar(con, consulta, destino):
     con.execute(f"COPY ({consulta}) TO '{destino}' (FORMAT parquet)")
 
 
+def numerar(con, tabla, origen, tiempo, etiqueta):
+    # El id va por tiempo y, si empatan, por una huella de la fila.
+    # El orden del fichero no vale: en IBM el blanqueo va al principio de cada minuto.
+    con.execute(f"CREATE OR REPLACE TEMP VIEW leido AS SELECT row_number() OVER () AS fila, * FROM {origen}")
+    columnas = [c for c, *_ in con.execute("DESCRIBE leido").fetchall() if c not in ("fila", etiqueta)]
+    huella = "md5(concat_ws('|', " + ", ".join(f'"{c}"' for c in columnas) + "))"
+    con.execute(f"""
+        CREATE OR REPLACE TABLE {tabla} AS
+        SELECT row_number() OVER (ORDER BY "{tiempo}", {huella}, fila) AS id, * EXCLUDE (fila)
+        FROM leido
+    """)
+    con.execute("DROP VIEW leido")
+
+
 def separar(con, tabla, etiqueta):
     # Las operaciones van a preparados sin la etiqueta; la etiqueta, sola, a etiquetas
     guardar(con, f"SELECT * EXCLUDE ({etiqueta}) FROM {tabla} ORDER BY id", PREPARADOS / f"{tabla}.parquet")
@@ -65,11 +79,9 @@ def separar(con, tabla, etiqueta):
 
 
 def convertir_ulb(con):
-    con.execute(f"""
-        CREATE OR REPLACE TABLE ulb AS
-        SELECT row_number() OVER () AS id, * EXCLUDE (Class), CAST(Class AS TINYINT) AS es_fraude
-        FROM read_csv('{ORIGINALES / "ulb" / "creditcard.csv"}', header = true)
-    """)
+    numerar(con, "ulb", f"""(
+        SELECT * EXCLUDE (Class), CAST(Class AS TINYINT) AS es_fraude
+        FROM read_csv('{ORIGINALES / "ulb" / "creditcard.csv"}', header = true))""", "Time", "es_fraude")
     filas, fraudes = con.execute("SELECT count(*), sum(es_fraude) FROM ulb").fetchone()
     assert filas == filas_registradas("creditcard.csv"), "no cuadran las filas de la ULB"
 
@@ -101,12 +113,8 @@ def convertir_ibm(con, conjunto):
     tabla = conjunto.lower().replace("-", "_")  # HI-Small -> hi_small
     carpeta = ORIGINALES / "ibm_aml"
 
-    con.execute(f"""
-        CREATE OR REPLACE TABLE {tabla} AS
-        SELECT row_number() OVER () AS id, *
-        FROM read_csv('{carpeta / f"{conjunto}_Trans.csv"}', header = true,
-                      columns = {como_sql(COLUMNAS_IBM)}, timestampformat = '%Y/%m/%d %H:%M')
-    """)
+    numerar(con, tabla, f"""read_csv('{carpeta / f"{conjunto}_Trans.csv"}', header = true,
+        columns = {como_sql(COLUMNAS_IBM)}, timestampformat = '%Y/%m/%d %H:%M')""", "fecha_hora", "es_blanqueo")
     filas, blanqueo = con.execute(f"SELECT count(*), sum(es_blanqueo) FROM {tabla}").fetchone()
     assert filas == filas_registradas(f"{conjunto}_Trans.csv"), f"no cuadran las filas de {conjunto}"
 

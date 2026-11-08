@@ -38,6 +38,8 @@ La simulación va del 1 al 10 de septiembre de 2022. Del 11 al 18 solo quedan 1.
 
 Lo que más me llamó la atención es lo de ACH: más del 80 % del blanqueo va por ACH, cuando en el total solo es un 12 %. Es una manía del simulador y no algo que pase en la realidad. Por eso ninguna regla usa la forma de pago, y los resultados los miraré también solo dentro de ACH.
 
+Revisándolo me encontré con otro detalle, este bastante más escondido. Como la hora solo llega al minuto, en cada minuto hay cientos de transferencias empatadas, y el orden en el que vienen en el fichero no es casual: el simulador escribe el blanqueo al principio de cada minuto. En los días de diseño, la primera transferencia de cada minuto es blanqueo unas 38 veces de cada 1.000 y la segunda unas 77, cuando a partir de la sexta no llega a 1. Si una regla se fiara de ese orden estaría viendo la etiqueta sin saberlo, así que el `id` ya no lo sigue (lo explico más abajo). En las tarjetas esto no pasa: el fichero va en orden de tiempo y el fraude sale igual en cualquier posición.
+
 ## Privacidad
 
 Ninguno de los dos conjuntos tiene datos personales. Las compras de la ULB ya vienen anonimizadas y las transferencias de IBM son inventadas, bancos incluidos.
@@ -47,9 +49,9 @@ Ninguno de los dos conjuntos tiene datos personales. Las compras de la ULB ya vi
 Todo está en scripts numerados dentro de `pasos/` y se puede repetir desde cero.
 
 1. Primero registro cada fichero original en `registro/datos.csv` con su tamaño, sus filas y su huella SHA-256. Así cualquiera puede comprobar que tiene exactamente los mismos datos.
-2. Después los paso a Parquet y separo las etiquetas. Cada operación lleva un `id`. Los datos van a `datos/preparados/` y la etiqueta, sola, a `datos/etiquetas/`, para que nada la use por descuido. Los patrones de IBM también van con las etiquetas, porque dicen qué es blanqueo.
+2. Después los paso a Parquet y separo las etiquetas. Cada operación lleva un `id` que va por orden de tiempo y, cuando hay empate, por una huella del contenido de la fila, nunca por el orden del fichero. Comprobé que así el blanqueo sale repartido igual en cualquier posición del minuto. Los datos van a `datos/preparados/` y la etiqueta, sola, a `datos/etiquetas/`, para que nada la use por descuido. Los patrones de IBM también van con las etiquetas, porque dicen qué es blanqueo.
 3. Luego compruebo la calidad con pruebas automáticas (`pruebas/test_calidad.py`) y saco un informe con las cifras en `documentacion/calidad_datos.md`.
-4. Por último limpio y reparto por tiempo. En la ULB quito las compras repetidas mirando solo los datos, sin la etiqueta, y quedan 283.726. En IBM no quito nada: las 9 transferencias repetidas son microtransferencias en bitcoin que no cambian nada, y los días de cola los marco para no usarlos. También paso todos los importes a dólares con un tipo de cambio que saco de los propios datos, con la mediana y solo de los días de diseño. Queda apuntado en `registro/tipos_de_cambio.csv`.
+4. Por último limpio y reparto por tiempo. En la ULB quito las compras repetidas mirando solo los datos, sin la etiqueta, y quedan 283.726. Hay una pareja idéntica con etiquetas distintas: me quedo con la primera sin mirar cuál es. En IBM no quito nada: las 9 transferencias repetidas son microtransferencias en bitcoin que no cambian nada, y los días de cola los marco para no usarlos. También paso todos los importes a dólares con un tipo de cambio que saco de los propios datos, con la mediana y solo de los días de diseño. Queda apuntado en `registro/tipos_de_cambio.csv`.
 
 El reparto queda así, siempre por orden de tiempo:
 
@@ -60,9 +62,15 @@ El reparto queda así, siempre por orden de tiempo:
 
 Con el diseño creo las reglas y entreno el modelo, con el ajuste elijo entre opciones y la prueba final está sellada hasta que lo congele todo. La función `cargar` no la devuelve si no se le pide expresamente. Los cortes están en `registro/particiones.csv`.
 
+## Las etiquetas, bajo llave
+
+Lo que más puede estropear el trabajo es que una regla acierte porque, de alguna manera, ha visto la etiqueta. Para que no pase, las etiquetas solo se pueden pedir a través de `src/fraudguard/etiquetas/`, y las reglas tienen prohibido usar ese módulo, ni directamente ni a través de otro. Esto lo vigila import-linter (`uv run lint-imports`) y lo repiten las pruebas de `pruebas/test_candado.py`, que además comprueban que ningún otro fichero nombra la carpeta de etiquetas, que los datos preparados no llevan ninguna columna de etiqueta y que el `id` no arrastra el orden del fichero.
+
+Cada vez que se piden etiquetas hay que decir para qué, y queda apuntado en `registro/accesos_etiquetas.csv`. La prueba final sigue sellada igual que en los datos. Cuando haga la primera regla le añadiré otra prueba: tiene que dar exactamente lo mismo aunque se barajen las etiquetas, se cambien los `id` o falte la carpeta de etiquetas.
+
 ## Herramientas
 
-Trabajo con Python 3.12 y uv, que me deja el entorno (`entornoFDTFG`) con las versiones exactas de cada librería. Para leer y preparar los datos uso DuckDB, que va por trozos sin cargarlo todo en memoria, y lo guardo en Parquet. Para las tablas uso pandas, para las pruebas pytest, y Git con GitHub para las versiones. Para el modelo de tarjetas usaré scikit-learn, XGBoost y SHAP.
+Trabajo con Python 3.12 y uv, que me deja el entorno (`entornoFDTFG`) con las versiones exactas de cada librería. Para leer y preparar los datos uso DuckDB, que va por trozos sin cargarlo todo en memoria, y lo guardo en Parquet. Para las tablas uso pandas, para las pruebas pytest, import-linter para vigilar que las reglas no vean las etiquetas, y Git con GitHub para las versiones. Para el modelo de tarjetas usaré scikit-learn, XGBoost y SHAP.
 
 ## Dónde está cada cosa
 

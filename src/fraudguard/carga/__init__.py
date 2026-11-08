@@ -13,8 +13,8 @@ PREPARADOS = RAIZ / "datos" / "preparados"
 PERIODOS = {"diseño", "ajuste", "prueba", "cola"}
 
 
-def cargar(conjunto, periodos, abrir_prueba=False):
-    """Devuelve las filas de un conjunto (ulb, hi_small...) en uno o varios periodos."""
+def comprobar_periodos(periodos, abrir_prueba=False):
+    """Devuelve los periodos como lista, o falla si alguno no existe o está sellado."""
     if isinstance(periodos, str):
         periodos = [periodos]
 
@@ -23,7 +23,15 @@ def cargar(conjunto, periodos, abrir_prueba=False):
         raise ValueError(f"periodos desconocidos: {desconocidos}")
     if "prueba" in periodos and not abrir_prueba:
         raise PermissionError("La prueba final está sellada hasta la congelación")
+    return list(periodos)
 
+
+def como_lista(periodos):
+    return ", ".join(f"'{p}'" for p in periodos)
+
+
+def cargar(conjunto, periodos, abrir_prueba=False):
+    """Devuelve las filas de un conjunto (ulb, hi_small...) en uno o varios periodos."""
+    periodos = comprobar_periodos(periodos, abrir_prueba)
     fichero = PREPARADOS / f"{conjunto}_limpio.parquet"
-    lista = ", ".join(f"'{p}'" for p in periodos)
-    return duckdb.sql(f"SELECT * FROM '{fichero}' WHERE periodo IN ({lista}) ORDER BY id").df()
+    return duckdb.sql(f"SELECT * FROM '{fichero}' WHERE periodo IN ({como_lista(periodos)}) ORDER BY id").df()

@@ -23,7 +23,7 @@ PRUEBA_HASTA = "2022-09-11"
 def limpiar_ulb(con):
     ulb = PREPARADOS / "ulb.parquet"
 
-    # Quitamos las compras repetidas mirando solo los datos, no la etiqueta. Se queda la primera.
+    # Quitamos las compras repetidas mirando solo los datos, no la etiqueta. Se queda la de menor id.
     con.execute(f"CREATE TABLE ulb AS SELECT min(id) AS id, * EXCLUDE (id) FROM '{ulb}' GROUP BY ALL")
 
     # 60 % para diseño, 20 % para ajuste y 20 % para prueba, siempre por orden de tiempo
@@ -94,6 +94,7 @@ def apuntar_particiones(con):
 
 def main():
     con = duckdb.connect()
+    con.execute(f"SET temp_directory = '{PREPARADOS / '.temporal'}'")  # por si falta memoria
     limpiar_ulb(con)
     tipos_de_cambio(con)
     limpiar_hi_small(con)
