@@ -28,7 +28,7 @@ Hay varios conjuntos. Los HI tienen más blanqueo y los LI menos. Yo uso tres:
 | LI-Small | 6.924.049 | Repetir la prueba con menos blanqueo |
 | HI-Medium | 31.898.238 | Repetir la prueba a más escala |
 
-LI-Small y HI-Medium de momento solo están registrados. No los preparo ni los miro hasta la prueba final, para no diseñar las reglas pensando en ellos sin darme cuenta.
+LI-Small y HI-Medium de momento solo están registrados. No los preparo hasta congelar las reglas, para no diseñarlas pensando en ellos sin darme cuenta. Para el plan de evaluación solo los miré por encima, sin abrir la columna de blanqueo ni los patrones: LI-Small dura 10 días como HI-Small y HI-Medium 16, los dos con su cola.
 
 Cada conjunto trae tres ficheros: las transferencias, las cuentas con la entidad a la que pertenecen y unos patrones con intentos de blanqueo conocidos. A las columnas les he puesto nombres en castellano, como `fecha_hora`, `banco_origen`, `importe_pagado`, `moneda_pago`, `formato_pago` o `es_blanqueo`.
 

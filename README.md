@@ -6,7 +6,7 @@ FraudGuard detecta fraude con tarjeta y blanqueo de capitales, y explica cada al
 
 ## Estado
 
-En desarrollo. Los datos ya están preparados y explicados en `documentacion/datos.md`. El modelo de fraude con tarjeta está hecho y probado (`documentacion/modelo_tarjetas.md`). Ahora: el plan para evaluar las reglas de blanqueo.
+En desarrollo. Los datos ya están preparados y explicados en `documentacion/datos.md`. El modelo de fraude con tarjeta está hecho y probado (`documentacion/modelo_tarjetas.md`). El plan para evaluar las reglas de blanqueo está escrito (`documentacion/plan_evaluacion.md`). Ahora: la memoria v0.
 
 ## Instalación
 
