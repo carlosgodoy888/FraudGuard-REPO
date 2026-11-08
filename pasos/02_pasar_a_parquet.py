@@ -1,15 +1,7 @@
 """Paso 2: pasar los datos a Parquet, con las etiquetas aparte.
 
-Por cada conjunto deja:
-  datos/preparados/<conjunto>.parquet            las operaciones, sin la etiqueta
-  datos/etiquetas/<conjunto>_etiquetas.parquet   el id de cada operación y su etiqueta
-En los de IBM, además:
-  datos/preparados/<conjunto>_cuentas.parquet    las cuentas y a qué entidad pertenecen
-  datos/etiquetas/<conjunto>_patrones.parquet    los intentos de blanqueo del fichero de patrones
-
-Uso:
-  uv run python pasos/02_pasar_a_parquet.py            # la ULB y HI-Small
-  uv run python pasos/02_pasar_a_parquet.py --todos    # además LI-Small y HI-Medium
+Uso: uv run python pasos/02_pasar_a_parquet.py            (ULB y HI-Small)
+     uv run python pasos/02_pasar_a_parquet.py --todos    (también LI-Small y HI-Medium)
 """
 
 import csv
@@ -25,8 +17,7 @@ PREPARADOS = RAIZ / "datos" / "preparados"
 ETIQUETAS = RAIZ / "datos" / "etiquetas"
 REGISTRO = RAIZ / "registro" / "datos.csv"
 
-# Transferencias de IBM: nombre en español y tipo de cada columna, en el orden del CSV.
-# En el original hay dos columnas que se llaman igual («Account»); aquí ya no.
+# Columnas de las transferencias de IBM, en el orden del CSV.
 # Bancos y cuentas van como texto porque los códigos llevan ceros delante (010).
 COLUMNAS_IBM = {
     "fecha_hora": "TIMESTAMP",
@@ -52,12 +43,10 @@ COLUMNAS_CUENTAS = {
 
 
 def como_sql(columnas):
-    """Pasa el diccionario de columnas al formato que entiende DuckDB."""
     return "{" + ", ".join(f"'{nombre}': '{tipo}'" for nombre, tipo in columnas.items()) + "}"
 
 
 def filas_registradas(fichero):
-    """Filas que apuntamos para ese fichero en el paso 1."""
     with open(REGISTRO, encoding="utf-8") as f:
         for fila in csv.DictReader(f):
             if fila["fichero"] == fichero:
@@ -70,7 +59,7 @@ def guardar(con, consulta, destino):
 
 
 def separar(con, tabla, etiqueta):
-    """Guarda la tabla en dos ficheros: las operaciones sin la etiqueta, y la etiqueta sola."""
+    # Las operaciones van a preparados sin la etiqueta; la etiqueta, sola, a etiquetas
     guardar(con, f"SELECT * EXCLUDE ({etiqueta}) FROM {tabla} ORDER BY id", PREPARADOS / f"{tabla}.parquet")
     guardar(con, f"SELECT id, {etiqueta} FROM {tabla} ORDER BY id", ETIQUETAS / f"{tabla}_etiquetas.parquet")
 
@@ -83,14 +72,14 @@ def convertir_ulb(con):
     """)
     filas, fraudes = con.execute("SELECT count(*), sum(es_fraude) FROM ulb").fetchone()
     assert filas == filas_registradas("creditcard.csv"), "no cuadran las filas de la ULB"
+
     separar(con, "ulb", "es_fraude")
     con.execute("DROP TABLE ulb")
     print(f"ulb        {filas:>12,} operaciones, {fraudes:,} de fraude")
 
 
 def leer_patrones(ruta):
-    """Convierte el fichero de patrones en una tabla: una fila por transferencia,
-    con el número de intento y su tipología (FAN-OUT, CYCLE...)."""
+    # Cada intento de blanqueo va entre «BEGIN LAUNDERING ATTEMPT - TIPO» y «END ...»
     filas, intento, tipologia = [], 0, None
     with open(ruta, encoding="utf-8") as f:
         for linea in f:
@@ -100,6 +89,7 @@ def leer_patrones(ruta):
                 tipologia = linea.split(" - ", 1)[1].split(":")[0].strip()
             elif linea and not linea.startswith("END LAUNDERING ATTEMPT"):
                 filas.append([intento, tipologia, *linea.split(",")[:10]])
+
     patrones = pd.DataFrame(filas, columns=["intento", "tipologia", *list(COLUMNAS_IBM)[:10]])
     patrones["fecha_hora"] = pd.to_datetime(patrones["fecha_hora"], format="%Y/%m/%d %H:%M")
     for columna in ("importe_recibido", "importe_pagado"):
@@ -119,6 +109,7 @@ def convertir_ibm(con, conjunto):
     """)
     filas, blanqueo = con.execute(f"SELECT count(*), sum(es_blanqueo) FROM {tabla}").fetchone()
     assert filas == filas_registradas(f"{conjunto}_Trans.csv"), f"no cuadran las filas de {conjunto}"
+
     separar(con, tabla, "es_blanqueo")
     con.execute(f"DROP TABLE {tabla}")
 
@@ -127,6 +118,7 @@ def convertir_ibm(con, conjunto):
                                columns = {como_sql(COLUMNAS_CUENTAS)})
     """, PREPARADOS / f"{tabla}_cuentas.parquet")
 
+    # Los patrones también dicen qué es blanqueo, así que van con las etiquetas
     patrones = leer_patrones(carpeta / f"{conjunto}_Patterns.txt")
     patrones.to_parquet(ETIQUETAS / f"{tabla}_patrones.parquet", index=False)
 

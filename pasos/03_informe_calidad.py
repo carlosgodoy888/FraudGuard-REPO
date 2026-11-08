@@ -1,10 +1,9 @@
 """Paso 3: informe de calidad de los datos preparados.
 
-No comprueba nada (eso lo hacen las pruebas): cuenta y lo deja por escrito en
-documentacion/calidad_datos.md, para el contexto de los datos y la memoria.
-No mira las etiquetas: las etiquetas solo se usan para medir, no para preparar.
+Aquí no se comprueba nada (eso lo hacen las pruebas): solo contamos y lo dejamos
+escrito en documentacion/calidad_datos.md. No se miran las etiquetas.
 
-Uso:  uv run python pasos/03_informe_calidad.py
+Uso: uv run python pasos/03_informe_calidad.py
 """
 
 from datetime import date
@@ -19,7 +18,7 @@ CONJUNTOS_IBM = {"hi_small": "HI-Small", "li_small": "LI-Small", "hi_medium": "H
 
 
 def n(numero, decimales=0):
-    """Número escrito en español: punto para los miles y coma para los decimales."""
+    # Punto para los miles y coma para los decimales
     texto = f"{numero:,.{decimales}f}"
     return texto.replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -31,19 +30,20 @@ def tabla(cabecera, filas):
 
 
 def informe_ulb(con):
-    u = f"'{PREPARADOS / 'ulb.parquet'}'"
-    filas, t_max, importe_max, ceros = con.execute(
-        f"SELECT count(*), max(Time), max(Amount), sum(CAST(Amount = 0 AS INT)) FROM {u}").fetchone()
-    repetidas = filas - con.execute(f"SELECT count(*) FROM (SELECT DISTINCT * EXCLUDE (id) FROM {u})").fetchone()[0]
+    ulb = f"'{PREPARADOS / 'ulb.parquet'}'"
+    filas, tiempo_max, importe_max, ceros = con.execute(
+        f"SELECT count(*), max(Time), max(Amount), sum(CAST(Amount = 0 AS INT)) FROM {ulb}").fetchone()
+    distintas = con.execute(f"SELECT count(*) FROM (SELECT DISTINCT * EXCLUDE (id) FROM {ulb})").fetchone()[0]
+
     return [
         "## ULB: compras con tarjeta",
         "",
         tabla(["Qué", "Valor"], [
             ["Operaciones", n(filas)],
-            ["Tiempo cubierto", f"{n(t_max / 3600, 1)} horas (Time va de 0 a {n(t_max)} segundos)"],
+            ["Tiempo cubierto", f"{n(tiempo_max / 3600, 1)} horas (Time va de 0 a {n(tiempo_max)} segundos)"],
             ["Importe máximo", n(importe_max, 2)],
             ["Compras de importe 0", n(ceros)],
-            ["Filas repetidas exactas", n(repetidas)],
+            ["Filas repetidas exactas", n(filas - distintas)],
             ["Valores vacíos", "ninguno (comprobado en las pruebas)"],
         ]),
         "",
@@ -54,20 +54,20 @@ def informe_ulb(con):
 
 def informe_ibm(con, tabla_ibm, nombre):
     t = f"'{PREPARADOS / f'{tabla_ibm}.parquet'}'"
-    c = f"'{PREPARADOS / f'{tabla_ibm}_cuentas.parquet'}'"
-    q = lambda consulta: con.execute(consulta).fetchall()
+    cuentas_t = f"'{PREPARADOS / f'{tabla_ibm}_cuentas.parquet'}'"
+    consulta = lambda sql: con.execute(sql).fetchall()
 
-    filas, desde, hasta, minimo, maximo = q(
+    filas, desde, hasta, minimo, maximo = consulta(
         f"SELECT count(*), min(fecha_hora), max(fecha_hora), min(importe_pagado), max(importe_pagado) FROM {t}")[0]
-    repetidas = filas - q(f"SELECT count(*) FROM (SELECT DISTINCT * EXCLUDE (id) FROM {t})")[0][0]
-    a_si_misma, reinversion, cambio_moneda = q(f"""SELECT
+    distintas = consulta(f"SELECT count(*) FROM (SELECT DISTINCT * EXCLUDE (id) FROM {t})")[0][0]
+    a_si_misma, reinversion, cambio_moneda = consulta(f"""SELECT
         sum(CAST(banco_origen = banco_destino AND cuenta_origen = cuenta_destino AS INT)),
         sum(CAST(formato_pago = 'Reinvestment' AS INT)),
         sum(CAST(moneda_pago <> moneda_recibida AS INT)) FROM {t}""")[0]
-    cuentas, numeros = q(f"SELECT count(*), count(DISTINCT cuenta) FROM {c}")[0]
-    por_dia = q(f"SELECT CAST(fecha_hora AS DATE), count(*) FROM {t} GROUP BY 1 ORDER BY 1")
-    formatos = q(f"SELECT formato_pago, count(*) FROM {t} GROUP BY 1 ORDER BY 2 DESC")
-    monedas = q(f"SELECT moneda_pago, count(*) FROM {t} GROUP BY 1 ORDER BY 2 DESC")
+    cuentas, numeros = consulta(f"SELECT count(*), count(DISTINCT cuenta) FROM {cuentas_t}")[0]
+    por_dia = consulta(f"SELECT CAST(fecha_hora AS DATE), count(*) FROM {t} GROUP BY 1 ORDER BY 1")
+    formatos = consulta(f"SELECT formato_pago, count(*) FROM {t} GROUP BY 1 ORDER BY 2 DESC")
+    monedas = consulta(f"SELECT moneda_pago, count(*) FROM {t} GROUP BY 1 ORDER BY 2 DESC")
 
     return [
         f"## {nombre}: transferencias de IBM AMLworld",
@@ -77,7 +77,7 @@ def informe_ibm(con, tabla_ibm, nombre):
             ["Desde", desde.strftime("%d/%m/%Y %H:%M")],
             ["Hasta", hasta.strftime("%d/%m/%Y %H:%M")],
             ["Importe pagado mínimo y máximo", f"{n(minimo, 6)} y {n(maximo)}"],
-            ["Filas repetidas exactas", n(repetidas)],
+            ["Filas repetidas exactas", n(filas - distintas)],
             ["De una cuenta a sí misma", f"{n(a_si_misma)}, de ellas {n(reinversion)} marcadas como Reinvestment"],
             ["Con cambio de moneda", n(cambio_moneda)],
             ["Cuentas en el fichero de cuentas", n(cuentas)],
@@ -117,7 +117,7 @@ def main():
     con.close()
 
     SALIDA.write_text("\n".join(partes), encoding="utf-8")
-    print(f"Informe guardado en {SALIDA.relative_to(RAIZ)}")
+    print("Informe guardado en documentacion/calidad_datos.md")
 
 
 if __name__ == "__main__":

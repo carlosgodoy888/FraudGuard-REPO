@@ -1,10 +1,6 @@
 """Pruebas de calidad de los datos preparados en el paso 2.
 
-Comprueban que los datos son como esperamos antes de usarlos.
-Se lanzan con:  uv run pytest
-
-Las pruebas de IBM se lanzan para cada conjunto ya convertido
-(LI-Small y HI-Medium se convierten al final, con --todos).
+uv run pytest
 """
 
 from pathlib import Path
@@ -33,7 +29,6 @@ def con():
 
 
 def ruta(carpeta, nombre):
-    """Ruta del Parquet, lista para usar en una consulta. Si no existe, salta la prueba."""
     fichero = carpeta / f"{nombre}.parquet"
     if not fichero.exists():
         pytest.skip(f"falta {fichero.relative_to(RAIZ)}: ejecuta antes pasos/02_pasar_a_parquet.py")
@@ -45,7 +40,6 @@ def valor(con, consulta):
 
 
 def columnas_con_huecos(con, tabla):
-    """Devuelve las columnas que tienen algún valor vacío (lo ideal: ninguna)."""
     columnas = [fila[0] for fila in con.execute(f"DESCRIBE SELECT * FROM {tabla}").fetchall()]
     vacios = con.execute(
         "SELECT " + ", ".join(f'count(*) - count("{c}")' for c in columnas) + f" FROM {tabla}"
@@ -54,7 +48,7 @@ def columnas_con_huecos(con, tabla):
 
 
 def comprobar_ids(con, datos, etiquetas):
-    """Los id van de 1 a N sin huecos ni repetidos, y datos y etiquetas tienen los mismos."""
+    # Los id van de 1 a N sin huecos, y datos y etiquetas tienen los mismos
     n, minimo, maximo, distintos = con.execute(
         f"SELECT count(*), min(id), max(id), count(DISTINCT id) FROM {datos}"
     ).fetchone()
@@ -87,8 +81,9 @@ def test_ulb_etiqueta_solo_0_o_1(con):
     assert valores <= {0, 1}
 
 
-# ---------- IBM: transferencias (cada prueba, para cada conjunto convertido) ----------
+# ---------- IBM: transferencias ----------
 
+# Solo los conjuntos que ya estén convertidos
 CONVERTIDOS = [c for c in ("hi_small", "li_small", "hi_medium") if (PREPARADOS / f"{c}.parquet").exists()]
 CONJUNTOS_IBM = pytest.mark.parametrize("conjunto", CONVERTIDOS)
 
@@ -129,7 +124,6 @@ def test_ibm_fechas_en_septiembre_2022(con, conjunto):
 
 @CONJUNTOS_IBM
 def test_ibm_misma_moneda_mismo_importe(con, conjunto):
-    """Si se paga y se recibe en la misma moneda, el importe tiene que ser el mismo."""
     distintos = valor(con, f"""SELECT count(*) FROM {ruta(PREPARADOS, conjunto)}
         WHERE moneda_pago = moneda_recibida AND importe_pagado <> importe_recibido""")
     assert distintos == 0
@@ -149,8 +143,7 @@ def test_ibm_etiqueta_solo_0_o_1(con, conjunto):
 
 @CONJUNTOS_IBM
 def test_ibm_todas_las_cuentas_tienen_ficha(con, conjunto):
-    """Cada cuenta (banco + número) de las transferencias está en el fichero de cuentas.
-    El código de banco se compara como número: en un fichero lleva ceros delante y en el otro no."""
+    # El banco se compara como número: en un fichero lleva ceros delante y en el otro no
     t, cuentas = ruta(PREPARADOS, conjunto), ruta(PREPARADOS, f"{conjunto}_cuentas")
     sin_ficha = valor(con, f"""
         SELECT count(*) FROM (
@@ -165,7 +158,6 @@ def test_ibm_todas_las_cuentas_tienen_ficha(con, conjunto):
 
 @CONJUNTOS_IBM
 def test_ibm_patrones_estan_en_los_datos(con, conjunto):
-    """Todas las transferencias del fichero de patrones existen en los datos."""
     patrones, t = ruta(ETIQUETAS, f"{conjunto}_patrones"), ruta(PREPARADOS, conjunto)
     total = valor(con, f"SELECT count(*) FROM {patrones}")
     encontradas = valor(con, f"""SELECT count(*) FROM {patrones} SEMI JOIN {t} USING
