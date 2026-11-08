@@ -21,6 +21,9 @@ __pycache__/
 # Notebooks
 .ipynb_checkpoints/
 
+# Pruebas
+.pytest_cache/
+
 # Sistema y ficheros temporales de Word
 .DS_Store
 ~$*
