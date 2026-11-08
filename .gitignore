@@ -1,0 +1,26 @@
+# Datos: nunca se suben a GitHub (pesan gigas y se regeneran con los pasos)
+/datos/
+
+# Claves y configuración local
+.env
+
+# Bases de datos locales y ficheros de trabajo de DuckDB
+*.db
+*.duckdb
+*.duckdb.wal
+
+# Modelos entrenados (se regeneran)
+*.joblib
+*.pkl
+
+# Entorno de Python
+.venv/
+__pycache__/
+*.pyc
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Sistema y ficheros temporales de Word
+.DS_Store
+~$*
