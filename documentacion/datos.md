@@ -1,0 +1,69 @@
+# Los datos del proyecto
+
+## Con qué datos trabajo
+
+En FraudGuard hay dos problemas distintos y cada uno tiene sus propios datos.
+
+El primero es el fraude con tarjeta. Aquí sí hay casos resueltos: cuando un cliente reclama un cargo que no reconoce, esa compra queda marcada como fraude. Con esos ejemplos se puede entrenar un modelo, y para eso uso el conjunto de la ULB.
+
+El segundo es el blanqueo en transferencias, y aquí la cosa cambia. No hay datos reales públicos, porque lo que los bancos comunican al SEPBLAC es confidencial y además son sospechas, no casos probados. Por eso trabajo con datos simulados, los de IBM AMLworld, y en vez de un modelo uso reglas que buscan formas típicas de mover dinero sucio. Las etiquetas del simulador las dejo para el final, solo para medir si las reglas aciertan.
+
+## Las tarjetas
+
+El conjunto de la ULB (Universidad Libre de Bruselas) recoge compras con tarjeta de clientes europeos durante dos días de septiembre de 2013. Lo descargué de [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) (versión 3) y tiene licencia abierta. Son 284.807 compras y solo 492 son fraude, menos del 0,2 %.
+
+Tiene pocas columnas. `Time` son los segundos desde la primera compra del fichero, no la hora del día. De `V1` a `V28` está lo que el banco sabía de cada compra, pero transformado con PCA para anonimizarlo, así que no se sabe qué es cada una. `Amount` es el importe y `Class` dice si es fraude (1) o no (0). En mis ficheros la he llamado `es_fraude`.
+
+Al revisarlo encontré 1.081 compras repetidas, 1.825 compras de 0 euros y ningún valor vacío. Lo que no tiene es un identificador de tarjeta o de cliente, así que no se puede seguir el historial de nadie.
+
+## Las transferencias
+
+Los datos de IBM AMLworld ([Altman y otros, 2023](https://arxiv.org/abs/2306.16424)) son transferencias inventadas por un simulador entre bancos, personas y empresas. El propio simulador mete el blanqueo, así que sabe exactamente qué transferencias lo son. Están en [Kaggle](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) (versión 8) con licencia abierta.
+
+Hay varios conjuntos. Los HI tienen más blanqueo y los LI menos. Yo uso tres:
+
+| Conjunto | Transferencias | Para qué lo uso |
+| --- | --- | --- |
+| HI-Small | 5.078.345 | Diseñar las reglas |
+| LI-Small | 6.924.049 | Repetir la prueba con menos blanqueo |
+| HI-Medium | 31.898.238 | Repetir la prueba a más escala |
+
+LI-Small y HI-Medium de momento solo están registrados. No los preparo ni los miro hasta la prueba final, para no diseñar las reglas pensando en ellos sin darme cuenta.
+
+Cada conjunto trae tres ficheros: las transferencias, las cuentas con la entidad a la que pertenecen y unos patrones con intentos de blanqueo conocidos. A las columnas les he puesto nombres en castellano, como `fecha_hora`, `banco_origen`, `importe_pagado`, `moneda_pago`, `formato_pago` o `es_blanqueo`.
+
+En HI-Small hay 5.177 transferencias de blanqueo, más o menos un 0,1 %. Hay 15 monedas, bitcoin incluido, y siete formas de pago. Una cuenta se identifica por el banco y el número juntos, porque hay 8 números que se repiten en bancos distintos. Además, el banco lleva ceros delante en las transferencias y en el fichero de cuentas no, así que hay que tenerlo en cuenta al cruzarlos.
+
+La simulación va del 1 al 10 de septiembre de 2022. Del 11 al 18 solo quedan 1.108 transferencias sueltas, que son la cola del simulador. Los patrones recogen 370 intentos de 8 tipos con 3.209 transferencias, o sea que casi cuatro de cada diez transferencias de blanqueo no siguen ningún patrón conocido.
+
+Lo que más me llamó la atención es lo de ACH: más del 80 % del blanqueo va por ACH, cuando en el total solo es un 12 %. Es una manía del simulador y no algo que pase en la realidad. Por eso ninguna regla usa la forma de pago, y los resultados los miraré también solo dentro de ACH.
+
+## Privacidad
+
+Ninguno de los dos conjuntos tiene datos personales. Las compras de la ULB ya vienen anonimizadas y las transferencias de IBM son inventadas, bancos incluidos.
+
+## Qué he hecho con ellos
+
+Todo está en scripts numerados dentro de `pasos/` y se puede repetir desde cero.
+
+1. Primero registro cada fichero original en `registro/datos.csv` con su tamaño, sus filas y su huella SHA-256. Así cualquiera puede comprobar que tiene exactamente los mismos datos.
+2. Después los paso a Parquet y separo las etiquetas. Cada operación lleva un `id`. Los datos van a `datos/preparados/` y la etiqueta, sola, a `datos/etiquetas/`, para que nada la use por descuido. Los patrones de IBM también van con las etiquetas, porque dicen qué es blanqueo.
+3. Luego compruebo la calidad con pruebas automáticas (`pruebas/test_calidad.py`) y saco un informe con las cifras en `documentacion/calidad_datos.md`.
+4. Por último limpio y reparto por tiempo. En la ULB quito las compras repetidas mirando solo los datos, sin la etiqueta, y quedan 283.726. En IBM no quito nada: las 9 transferencias repetidas son microtransferencias en bitcoin que no cambian nada, y los días de cola los marco para no usarlos. También paso todos los importes a dólares con un tipo de cambio que saco de los propios datos, con la mediana y solo de los días de diseño. Queda apuntado en `registro/tipos_de_cambio.csv`.
+
+El reparto queda así, siempre por orden de tiempo:
+
+| | Diseño | Ajuste | Prueba final |
+| --- | --- | --- | --- |
+| ULB | 170.235 (60 %) | 56.745 (20 %) | 56.746 (20 %) |
+| HI-Small | 3.248.921 (días 1 a 6) | 965.524 (días 7 y 8) | 862.792 (días 9 y 10) |
+
+Con el diseño creo las reglas y entreno el modelo, con el ajuste elijo entre opciones y la prueba final está sellada hasta que lo congele todo. La función `cargar` no la devuelve si no se le pide expresamente. Los cortes están en `registro/particiones.csv`.
+
+## Herramientas
+
+Trabajo con Python 3.12 y uv, que me deja el entorno (`entornoFDTFG`) con las versiones exactas de cada librería. Para leer y preparar los datos uso DuckDB, que va por trozos sin cargarlo todo en memoria, y lo guardo en Parquet. Para las tablas uso pandas, para las pruebas pytest, y Git con GitHub para las versiones. Para el modelo de tarjetas usaré scikit-learn, XGBoost y SHAP.
+
+## Dónde está cada cosa
+
+En GitHub está el código (`src/fraudguard/`), los scripts (`pasos/`), las pruebas (`pruebas/`), el registro (`registro/`) y la documentación (`documentacion/`). La carpeta `datos/` no se sube porque pesa varios gigas, pero se puede regenerar entera: basta con descargar los ficheros de Kaggle en `datos/originales/` y ejecutar los pasos del 1 al 4.
