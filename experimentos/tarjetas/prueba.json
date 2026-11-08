@@ -1,0 +1,47 @@
+{
+  "modelo": "xgboost_prof3_peso_1",
+  "etiqueta_git": "tarjetas-v1",
+  "commit": "bdaabde16fb97b16f86ce52422c1afaade84baff",
+  "fecha": "2026-11-08T18:13:01",
+  "compras": 56746,
+  "fraudes": 74,
+  "fraudes_entrenamiento": 399,
+  "suelo": 0.0013,
+  "pr_auc": {
+    "valor": 0.7887,
+    "inf": 0.6976,
+    "sup": 0.8704
+  },
+  "precision_100": {
+    "valor": 0.59,
+    "inf": 0.52,
+    "sup": 0.65
+  },
+  "exhaustividad_100": {
+    "valor": 0.7973,
+    "inf": 0.7027,
+    "sup": 0.8784
+  },
+  "roc_auc": {
+    "valor": 0.9865,
+    "inf": 0.975,
+    "sup": 0.9954
+  },
+  "casos": {
+    "acierto": {
+      "id": 276864,
+      "puntuacion": 0.9982,
+      "puesto": 1
+    },
+    "falsa_alarma": {
+      "id": 274469,
+      "puntuacion": 0.9697,
+      "puesto": 32
+    },
+    "fallo": {
+      "id": 263080,
+      "puntuacion": 0.0,
+      "puesto": 15538
+    }
+  }
+}
