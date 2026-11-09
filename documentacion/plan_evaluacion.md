@@ -33,7 +33,7 @@ Antes de diseñar nada revisé, solo con los seis primeros días de HI-Small (ca
 A eso se suman tres cosas que se ven sin etiquetas:
 
 - **El arranque.** El primer día todas las parejas que se transfieren dinero son nuevas, el segundo el 38 % y a partir del quinto solo el 4 %. Una regla que use «es la primera vez que se relacionan» no sirve de nada los primeros días.
-- **El ritmo semanal.** El tráfico normal baja a la mitad el fin de semana y el blanqueo no, así que el fin de semana parece sospechoso sin serlo. Además, la prueba final de HI-Small cae en viernes y sábado.
+- **El ritmo semanal.** El tráfico normal baja a menos de la mitad el fin de semana y el blanqueo no, así que el fin de semana parece sospechoso sin serlo. Los viernes pasa lo contrario: hay entre un tercio y la mitad más de transferencias. Y la prueba final de HI-Small cae justo en viernes y sábado, dos días de la semana que no salen ni en diseño ni en ajuste.
 - **El orden del fichero**, que delataba el blanqueo y ya está arreglado (lo cuento en `datos.md`).
 
 La conclusión es una norma: las reglas solo pueden usar estructura, es decir, quién envía a quién, cuándo y con qué importe en relación con otros. No pueden usar la forma de pago, qué moneda concreta es (sí si cambia entre una transferencia y otra), el día o la hora, ni bandas de importe elegidas mirando etiquetas. Lo que sí pueden hacer es dejar fuera las autotransferencias, porque mover dinero entre tus propias cuentas no es blanqueo por sí solo.
@@ -61,7 +61,7 @@ En HI-Small:
 
 - **Días 1 a 4, calentamiento.** Sirven como historia para las reglas, pero ahí no se mide.
 - **Días 5 y 6, diseño.** Creo las reglas, fijo sus parámetros y las mido con etiquetas. Cada acceso queda apuntado.
-- **Días 7 y 8, ajuste.** Cada versión de regla se mide una sola vez y se queda si tiene un lift mayor que 1, una p menor que 0,05 después de Holm y un lift mayor que 1 en cada día de diseño. Si después cambio algo, es una versión nueva y cuenta para Holm.
+- **Días 7 y 8, ajuste.** Cada versión de regla se mide una sola vez y se queda si tiene un lift mayor que 1, una p menor que 0,05 después de Holm y un lift mayor que 1 en cada uno de los dos días de ajuste por separado. Si después cambio algo, es una versión nueva y cuenta para Holm.
 - **Días 9 y 10, prueba final**, sellada hasta la congelación.
 - **La cola** no se usa nunca.
 
@@ -123,7 +123,7 @@ Igual que con el modelo de tarjetas, la congelación es una etiqueta de git, `fr
 2. Se pasa LI-Small.
 3. Se pasa HI-Medium. Con las dos réplicas se cierran H1 y H4.
 
-Cada paso comprueba antes que la etiqueta existe y que no ha cambiado nada congelado, escribe su fichero de resultados y no se puede repetir. La fecha de la congelación la cierro con el director: el anteproyecto la ponía el 13 de noviembre y se moverá con la convocatoria.
+Cada paso comprueba antes que la etiqueta existe y que no ha cambiado nada congelado, escribe su fichero de resultados y no se puede repetir. La fecha de la congelación la cierro con el director: el anteproyecto la ponía el 13 de noviembre y se retrasa unos días, sin salirse de la convocatoria de diciembre.
 
 ## Lo que ya está visto
 
@@ -132,4 +132,4 @@ Para que nada cuente como prueba a ciegas sin serlo:
 - Las cifras generales del simulador (cuánto blanqueo hay, qué parte va por ACH, cuánto cubren los patrones) se han mirado en todo HI-Small, pero no dicen nada de ninguna regla.
 - Las pistas del anteproyecto (que el contexto ayuda, el salto de moneda, la ida y vuelta) salieron de explorar HI-Small sin abrir los días de prueba. Aun así, por eso la comprobación de verdad de H1 son LI-Small y HI-Medium.
 - La revisión de trampas de este documento y la de la fuga del orden se hicieron solo con los seis primeros días. Están apuntadas en `registro/accesos_etiquetas.csv`.
-- De LI-Small y HI-Medium solo se conoce el total de transferencias de blanqueo y de intentos con patrón, que el paso 2 imprime al prepararlos (3.565 y 117 en LI-Small, 35.230 y 2.756 en HI-Medium) y que coincide con lo que publica IBM. No se ha mirado ninguna etiqueta concreta ni ningún patrón.
+- De LI-Small y HI-Medium solo se conoce el total de transferencias de blanqueo y de intentos con patrón, que el paso 2 imprime al prepararlos (3.565 y 117 en LI-Small, 35.230 y 2.756 en HI-Medium) y que cuadra con la proporción de blanqueo que publica IBM para cada conjunto. No se ha mirado ninguna etiqueta concreta ni ningún patrón.
