@@ -1,8 +1,8 @@
 """Paso 8: medir una regla de blanqueo con señuelos.
 
-- En diseño se miden todas sus variantes y se elige la de más lift entre las que marcan al menos
-  20 transferencias cada día. Se puede repetir; la elegida queda en registro/reglas.csv. Las
-  reglas con contexto (R06 y R08) usan la versión que eligió su regla base.
+- En diseño se miden todas sus variantes y se elige una (ver elegir). Se puede repetir; la
+  elegida queda en registro/reglas.csv. Las reglas con contexto (R06 y R08) usan la versión que
+  eligió su regla base.
 - En ajuste se mide la versión elegida una sola vez. Después se recalcula Holm con todas las
   versiones medidas en ajuste y se decide cuáles se quedan.
 
@@ -14,6 +14,7 @@ Uso: uv run python pasos/08_medir_reglas.py --regla R00 --periodo diseño
 
 import argparse
 import json
+import math
 from datetime import date
 from pathlib import Path
 
@@ -42,11 +43,16 @@ def medir(con, regla, parametros, blanqueo, intentos):
         "marcadas": r["marcadas"], "aciertos": r["aciertos"], "esperados": round(r["esperados"], 1),
         "lift": round(r["lift"], 3), "p": r["p"],
         "lift_por_dia": " ".join(f"{d['lift']:.2f}" for d in r["por_dia"]),
-        "lift_dia_minimo": min((d["lift"] for d in r["por_dia"]), default=float("nan")),
-        "marcadas_dia_minimo": min((d["marcadas"] for d in r["por_dia"]), default=0),
+        "lift_dia_minimo": peor(r["por_dia"], "lift"),
+        "marcadas_dia_minimo": peor(r["por_dia"], "marcadas"),
         "marcadas_por_acierto": round(r["por_acierto"], 1), "cuentas": r["cuentas"],
         "intentos": int(intentos[intentos["id"].isin(ids)]["intento"].nunique()),
     }
+
+
+def peor(por_dia, campo):
+    """El valor más bajo entre los días. Un día sin nada que comparar cuenta como 0."""
+    return min((0 if math.isnan(d[campo]) else d[campo] for d in por_dia), default=0)
 
 
 def leer_registro():
@@ -64,6 +70,26 @@ def variantes_de(regla):
     return [json.loads(base.iloc[-1]["parametros"])]
 
 
+def elegir(tabla):
+    """La variante que pasa a ajuste, con su estado y el motivo.
+
+    Solo valen las que marcan al menos 20 transferencias cada día; si ninguna llega, la regla se
+    descarta en diseño. De las que valen, la de más lift entre las que superan 1 cada día, igual
+    que se pide en ajuste. Si ninguna lo supera, pasa la de más lift y ajuste decide.
+    """
+    probadas = f"variantes probadas: {len(tabla)}"
+    validas = tabla[tabla["marcadas_dia_minimo"] >= MINIMO_POR_DIA]
+    estables = validas[validas["lift_dia_minimo"] > 1]
+    if validas.empty:
+        motivo = f"ninguna variante marca {MINIMO_POR_DIA} transferencias cada día ({probadas})"
+        return tabla.loc[tabla["marcadas"].idxmax()], "descartada en diseño", motivo
+    if estables.empty:
+        motivo = f"ninguna supera lift 1 cada día, pasa la de más lift ({probadas})"
+        return validas.loc[validas["lift"].idxmax()], "elegida en diseño", motivo
+    motivo = f"la de más lift entre las que superan 1 cada día ({probadas})"
+    return estables.loc[estables["lift"].idxmax()], "elegida en diseño", motivo
+
+
 def disenar(con, regla, blanqueo, intentos):
     filas = []
     for variante in variantes_de(regla):
@@ -72,15 +98,7 @@ def disenar(con, regla, blanqueo, intentos):
         f = filas[-1]
         print(f"  {f['parametros']:50} alertas {f['alertas']:>7}  lift {f['lift']:.2f} ({f['lift_por_dia']})  p {f['p']:.2g}")
     tabla = pd.DataFrame(filas)
-
-    validas = tabla[tabla["marcadas_dia_minimo"] >= MINIMO_POR_DIA]
-    if validas.empty:
-        # No hay bastante para medirla: se apunta como descartada y no pasa a ajuste
-        elegida, estado = tabla.loc[tabla["marcadas"].idxmax()], "descartada en diseño"
-        motivo = f"ninguna variante marca {MINIMO_POR_DIA} transferencias cada día (variantes probadas: {len(tabla)})"
-    else:
-        elegida, estado = validas.loc[validas["lift"].idxmax()], "elegida en diseño"
-        motivo = f"la de más lift en diseño (variantes probadas: {len(tabla)})"
+    elegida, estado, motivo = elegir(tabla)
 
     # Lo que aún no se ha medido en ajuste se sustituye; lo medido se queda para siempre
     registro = leer_registro()
@@ -96,6 +114,7 @@ def disenar(con, regla, blanqueo, intentos):
     }
     pd.concat([registro, pd.DataFrame([nueva])]).sort_values(["codigo", "version"]).to_csv(REGISTRO, index=False)
     print(f"{estado.capitalize()}: {elegida['parametros']} (versión {version}). {motivo.capitalize()}")
+    tabla.insert(1, "version", version)
     return tabla.assign(elegida=tabla.index == elegida.name)
 
 
@@ -150,8 +169,10 @@ def main():
             tabla = disenar(con, regla, blanqueo, intentos)
             fichero = SALIDA / "diseño.csv"
             if fichero.exists():
+                # Las versiones ya medidas en ajuste se quedan; la que se repite se sustituye
                 anteriores = pd.read_csv(fichero)
-                tabla = pd.concat([anteriores[anteriores["regla"] != regla.codigo], tabla])
+                repetida = (anteriores["regla"] == regla.codigo) & (anteriores["version"] == tabla["version"].iloc[0])
+                tabla = pd.concat([anteriores[~repetida], tabla]).sort_values(["regla", "version"], kind="stable")
             tabla.to_csv(fichero, index=False)
         else:
             medir_ajuste(con, regla, version, blanqueo, intentos)

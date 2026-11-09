@@ -80,7 +80,7 @@ LI-Small y HI-Medium se preparan con los pasos 2 y 4 sin mirar etiquetas y queda
 ## Cómo se elige cada regla
 
 1. En el código, antes de mirar, cada regla trae entre 2 y 6 variantes de sus parámetros.
-2. El paso 8 las mide todas en diseño y elige la de más lift entre las que marcan al menos 20 transferencias cada día. Si ninguna llega a ese mínimo, la regla queda descartada en diseño y no pasa a ajuste.
+2. El paso 8 las mide todas en diseño. Solo valen las que marcan al menos 20 transferencias cada día; si ninguna llega, la regla queda descartada en diseño y no pasa a ajuste. De las que valen elige la de más lift entre las que superan 1 cada día, lo mismo que se pide en ajuste. Si ninguna lo supera, pasa la de más lift y decide ajuste, para que R00 y las parejas de H2 se midan siempre.
 3. La elegida se apunta en "registro/reglas.csv" como versión nueva y se mide una sola vez en ajuste, salga bien o mal.
 
 Algunos detalles:
@@ -89,6 +89,7 @@ Algunos detalles:
 - R00 tiene una sola variante: su corte es el percentil 90 del importe en diseño.
 - R06 y R08 no tienen variantes propias: usan la versión que eligieron R05 y R07. Así sus alertas son siempre una parte de las de la regla base, y H2 compara lo mismo.
 - R12 usa la franja de 8.000 a 9.999 $, justo por debajo del umbral de declaración de 10.000 $ de Estados Unidos, que no sale de mirar etiquetas.
+- Al principio el paso 8 elegía solo por el lift total. Así R10 se quedó con una variante de 6 alertas y un día con lift 0, que en ajuste no acertó nada. Desde entonces pide también que el lift supere 1 cada día. Con eso solo cambia R10, que se mide otra vez como versión 2; la versión 1 sigue en el registro como descartada y cuenta para Holm.
 - Las variantes de R02 y R09 las ajusté después de ver cómo son los ciclos y los repartos del simulador en calentamiento y diseño, sin mirar su lift. Está en el registro de accesos.
 
 ## Las reglas
