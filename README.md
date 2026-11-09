@@ -6,7 +6,7 @@ FraudGuard detecta fraude con tarjeta y blanqueo de capitales, y explica cada al
 
 ## Estado
 
-En desarrollo. Los datos están preparados y el modelo de fraude con tarjeta está hecho y probado (PR-AUC de 0,79 en la prueba final). Ahora estoy construyendo y midiendo las reglas de blanqueo, antes de congelarlas y abrir su prueba final.
+En desarrollo. Los datos están preparados y el modelo de fraude con tarjeta está hecho y probado (PR-AUC de 0,79 en la prueba final). Las reglas de blanqueo están medidas en ajuste (se quedan 8 de 14) y estoy preparando la comparación de H3, antes de congelarlo todo y abrir su prueba final.
 
 ## Documentación
 
@@ -48,7 +48,7 @@ Si el registro de los datos ya existe, el paso 1 no lo reescribe: comprueba que 
 
 Los pasos 5 y 6 eligen y prueban el modelo de tarjetas. El 6 ya se ejecutó y no se puede repetir: la prueba final solo se abre una vez.
 
-El paso 7 comprueba con los días de diseño que la comparación con el azar funciona. El paso 8 mide cada regla: en diseño se puede repetir y en ajuste, una sola vez por versión.
+El paso 7 comprueba con los días de diseño que la comparación con el azar funciona. El paso 8 mide cada regla: en diseño se puede repetir y en ajuste, una sola vez por versión. El paso 9 elige en ajuste la configuración de cada opción de H3.
 
 ## Carpetas
 
@@ -57,5 +57,5 @@ El paso 7 comprueba con los días de diseño que la comparación con el azar fun
 - "pruebas/": las pruebas.
 - "registro/": las huellas de los datos, el reparto, los tipos de cambio, quién ha pedido las etiquetas y para qué, y el estado de cada regla.
 - "cuadernos/": la exploración.
-- "experimentos/": los resultados del modelo de tarjetas, de la comparación con el azar y de las reglas.
+- "experimentos/": los resultados del modelo de tarjetas, de la comparación con el azar, de las reglas y del modelo de blanqueo.
 - "documentacion/": la documentación y la memoria.

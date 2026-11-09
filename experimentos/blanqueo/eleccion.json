@@ -1,0 +1,160 @@
+{
+  "opciones": {
+    "a": {
+      "elegido": "a_reglas",
+      "candidato": {
+        "nombre": "a_reglas",
+        "opcion": "a",
+        "familia": "reglas",
+        "sencillez": 1
+      },
+      "pr_auc_ajuste": 0.0257,
+      "mejor_en_ajuste": "a_reglas",
+      "comparaciones": []
+    },
+    "b": {
+      "elegido": "b_isolation_256",
+      "candidato": {
+        "nombre": "b_isolation_256",
+        "opcion": "b",
+        "familia": "isolation",
+        "sencillez": 1,
+        "muestras": 256
+      },
+      "pr_auc_ajuste": 0.0099,
+      "mejor_en_ajuste": "b_isolation_256",
+      "comparaciones": []
+    },
+    "c": {
+      "elegido": "c_xgboost_prof3_peso_1",
+      "candidato": {
+        "nombre": "c_xgboost_prof3_peso_1",
+        "opcion": "c",
+        "familia": "xgboost",
+        "sencillez": 1,
+        "profundidad": 3,
+        "peso": "1"
+      },
+      "pr_auc_ajuste": 0.2261,
+      "mejor_en_ajuste": "c_xgboost_prof3_peso_1",
+      "comparaciones": []
+    },
+    "d": {
+      "elegido": "d_xgboost_prof3_peso_1",
+      "candidato": {
+        "nombre": "d_xgboost_prof3_peso_1",
+        "opcion": "d",
+        "familia": "xgboost",
+        "sencillez": 1,
+        "profundidad": 3,
+        "peso": "1"
+      },
+      "pr_auc_ajuste": 0.3436,
+      "mejor_en_ajuste": "d_xgboost_prof3_peso_1",
+      "comparaciones": []
+    }
+  },
+  "reglas": {
+    "R01": {
+      "version": 1,
+      "parametros": {
+        "horas": 24,
+        "tolerancia": 0.25
+      }
+    },
+    "R03": {
+      "version": 1,
+      "parametros": {
+        "horas": 6,
+        "tolerancia": 0.25
+      }
+    },
+    "R04": {
+      "version": 1,
+      "parametros": {
+        "horas": 6,
+        "reenvio": 0.9
+      }
+    },
+    "R07": {
+      "version": 1,
+      "parametros": {
+        "horas": 72,
+        "minimo": 5
+      }
+    },
+    "R08": {
+      "version": 1,
+      "parametros": {
+        "horas": 72,
+        "minimo": 5
+      }
+    },
+    "R10": {
+      "version": 2,
+      "parametros": {
+        "horas": 72,
+        "minimo": 5
+      }
+    },
+    "R11": {
+      "version": 1,
+      "parametros": {
+        "horas": 6,
+        "tolerancia": 0.1
+      }
+    },
+    "R13": {
+      "version": 1,
+      "parametros": {
+        "alcance": "cuenta",
+        "horas": 24,
+        "fuentes": {
+          "R01": {
+            "horas": 24,
+            "tolerancia": 0.25
+          },
+          "R03": {
+            "horas": 6,
+            "tolerancia": 0.25
+          },
+          "R04": {
+            "horas": 6,
+            "reenvio": 0.9
+          },
+          "R07": {
+            "horas": 72,
+            "minimo": 5
+          },
+          "R08": {
+            "horas": 72,
+            "minimo": 5
+          },
+          "R10": {
+            "horas": 72,
+            "minimo": 5
+          },
+          "R11": {
+            "horas": 6,
+            "tolerancia": 0.1
+          }
+        }
+      }
+    }
+  },
+  "variables": [
+    "importe",
+    "autotransferencia",
+    "movido",
+    "cuentas",
+    "relacion_nueva",
+    "horas_desde_ultima"
+  ],
+  "horas": 72,
+  "regla": "Dentro de cada opción gana la PR-AUC más alta en ajuste. Pero si una configuración más sencilla no es claramente peor (el intervalo del 95 % de la diferencia, con 1.000 remuestreos, incluye el cero), gana la sencilla.",
+  "blanqueo": {
+    "diseño": 1002,
+    "ajuste": 1036
+  },
+  "fecha": "2026-11-09T21:07:55"
+}

@@ -1,7 +1,7 @@
 """La única puerta a las etiquetas.
 
-Solo la pueden usar los pasos. Ningún módulo del código (las reglas, la carga, el modelo de tarjetas
-ni la evaluación) puede llegar a ella: lo vigila import-linter (uv run lint-imports).
+Solo la pueden usar los pasos. Ningún módulo del código (las reglas, la carga, los modelos de tarjetas
+y de blanqueo ni la evaluación) puede llegar a ella: lo vigila import-linter (uv run lint-imports).
 Cada acceso queda apuntado, con su motivo, en registro/accesos_etiquetas.csv.
 """
 

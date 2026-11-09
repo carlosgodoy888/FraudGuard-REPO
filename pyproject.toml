@@ -30,7 +30,7 @@ root_package = "fraudguard"
 [[tool.importlinter.contracts]]
 name = "Solo los pasos piden las etiquetas"
 type = "forbidden"
-source_modules = ["fraudguard.reglas", "fraudguard.carga", "fraudguard.tarjetas", "fraudguard.evaluacion"]
+source_modules = ["fraudguard.reglas", "fraudguard.carga", "fraudguard.tarjetas", "fraudguard.evaluacion", "fraudguard.blanqueo"]
 forbidden_modules = ["fraudguard.etiquetas"]
 
 [dependency-groups]
