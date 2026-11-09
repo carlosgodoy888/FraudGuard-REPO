@@ -48,12 +48,20 @@ Se mide por transferencias, porque así vienen las etiquetas: cuentan las que di
 
 ## Con qué se compara: los señuelos
 
-Encontrar blanqueo no basta; hay que encontrar más que eligiendo al azar. Por cada transferencia marcada, el señuelo es otra transferencia al azar del mismo día, de una cuenta con el mismo decil de actividad y del mismo tipo (autotransferencia o no). Así una regla no parece buena solo por caer en fin de semana o en cuentas de actividad media.
+Encontrar blanqueo no basta; hay que encontrar más que eligiendo al azar. Cada transferencia marcada se compara con sus señuelos: las transferencias del mismo día, del mismo tipo (autotransferencia o no) y de una cuenta igual de activa. La actividad es cuántas transferencias envía la cuenta en el periodo medido. Las cuentas se reparten en deciles, con los empates juntos y el 1 % más activo aparte, porque son pocas cuentas que mueven mucho: en diseño, unas 1.080 cuentas con más de 30 envíos mueven el 14 % de todo. Salen 9 grupos de actividad, con los mismos cortes en diseño y en ajuste.
 
-- **Lift**: cuántas veces más blanqueo encuentra la regla que sus señuelos.
-- **Probabilidad de que sea suerte (p)**: se calcula de forma exacta. Dentro de cada grupo de transferencias parecidas, cuántas de blanqueo caerían al azar sigue una distribución conocida (hipergeométrica), y sumando los grupos sale la probabilidad sin sortear nada.
-- **Corrección de Holm**: el listón sube con el número de reglas probadas. Cuento todas las versiones registradas, también las descartadas.
-- Además: alertas por día, que es la carga de trabajo del analista, y cuántas alertas hay que revisar por cada blanqueo encontrado.
+Cuentan las transferencias que disparan una alerta y las que la justifican, una sola vez y solo si son del periodo medido.
+
+- **Lift**: el blanqueo que encuentra la regla entre el que saldría al azar. En cada grupo, lo esperado es lo marcado por la proporción de blanqueo del grupo.
+- **p**: la probabilidad de encontrar lo mismo o más por suerte. Se calcula exacta: en cada grupo, el blanqueo que cae al azar sigue una hipergeométrica, y se juntan los grupos. Es lo que darían infinitos sorteos de señuelos.
+- **Holm**: en ajuste cuentan todas las versiones medidas allí, también las descartadas y R00. Lo que se prueba en diseño no cuenta, porque no decide nada. En la prueba final y en las réplicas cuentan las reglas congeladas.
+- Además: el lift de cada día, las alertas por día, cuántas marcadas hay que revisar por cada blanqueo encontrado, cuántas cuentas toca la regla y, en diseño y ajuste, cuántos intentos con patrón.
+
+Con tantos datos la p sale minúscula casi siempre, así que lo que dice si una regla sirve es el lift. Además sale algo optimista, porque el blanqueo va en grupos y no en transferencias sueltas. Por eso se pide lift en cada día de ajuste y se repite todo en las réplicas.
+
+En H5 los grupos se forman con todo y se mide solo dentro de ACH. En H6 el blanqueo con patrón sale del cálculo. La comprobación de robustez usa señuelos solo del mismo día.
+
+El paso 7 comprueba el método en diseño antes de medir ninguna regla: con las etiquetas barajadas todo tiene que salir al nivel del azar, y ACH, con las reales, tiene que seguir muy por encima.
 
 ## Cómo se usan los periodos
 

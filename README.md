@@ -46,6 +46,8 @@ uv run lint-imports
 
 Los pasos 5 y 6 eligen y prueban el modelo de tarjetas. El 6 ya se ejecutó y no se puede repetir: la prueba final solo se abre una vez.
 
+El paso 7 comprueba con los días de diseño que la comparación con el azar funciona.
+
 ## Carpetas
 
 - `src/fraudguard/`: el código.
