@@ -43,6 +43,7 @@ def abrir(con, conjunto, periodo, memoria=0, abrir_prueba=False):
     """Deja en la vista transferencias el periodo pedido y los días de historia anteriores (memoria).
 
     Los días anteriores solo sirven de historia: la columna medir dice qué filas son del periodo.
+    Si el conjunto trae fichero de cuentas, deja también la vista entidades (cuenta, entidad).
     No se carga nada en memoria, así que vale también para HI-Medium.
     """
     comprobar_periodos(periodo, abrir_prueba)
@@ -54,3 +55,13 @@ def abrir(con, conjunto, periodo, memoria=0, abrir_prueba=False):
         WHERE periodo = '{periodo}'
            OR (fecha_hora >= DATE '{inicio}' - INTERVAL {int(memoria)} DAY AND fecha_hora < DATE '{inicio}')
     """)
+    cuentas = PREPARADOS / f"{conjunto}_cuentas.parquet"
+    if cuentas.exists():
+        # El banco se cruza como número: en un fichero lleva ceros delante y en el otro no
+        con.execute(f"""
+            CREATE OR REPLACE VIEW entidades AS
+            SELECT DISTINCT t.banco || '/' || t.cuenta AS cuenta, c.id_entidad AS entidad
+            FROM (SELECT banco_origen AS banco, cuenta_origen AS cuenta FROM transferencias
+                  UNION SELECT banco_destino, cuenta_destino FROM transferencias) t
+            JOIN '{cuentas}' c ON CAST(c.id_banco AS BIGINT) = CAST(t.banco AS BIGINT) AND c.cuenta = t.cuenta
+        """)

@@ -2,7 +2,7 @@
 
 - En diseño se miden todas sus variantes y se elige una (ver elegir). Se puede repetir; la
   elegida queda en registro/reglas.csv. Las reglas con contexto (R06 y R08) usan la versión que
-  eligió su regla base.
+  eligió su regla base, y R13 lleva la versión elegida de cada una de sus fuentes.
 - En ajuste se mide la versión elegida una sola vez. Después se recalcula Holm con todas las
   versiones medidas en ajuste y se decide cuáles se quedan.
 
@@ -60,14 +60,27 @@ def leer_registro():
 
 
 def variantes_de(regla):
-    """Las variantes que se miden en diseño. Una regla con base usa la versión que eligió su base."""
-    if not regla.base:
-        return regla.variantes
+    """Las variantes que se miden en diseño. Una regla con base usa la versión que eligió su base
+    y una con fuentes lleva, en cada variante, la última versión elegida de cada fuente."""
     registro = leer_registro()
-    base = registro[registro["codigo"] == regla.base]
-    if base.empty:
-        raise SystemExit(f"Primero hay que medir {regla.base} en diseño")
-    return [json.loads(base.iloc[-1]["parametros"])]
+
+    def elegida(codigo):
+        filas = registro[registro["codigo"] == codigo]
+        if filas.empty:
+            raise SystemExit(f"Primero hay que medir {codigo} en diseño")
+        return json.loads(filas.iloc[-1]["parametros"])
+
+    if regla.base:
+        return [elegida(regla.base)]
+    if regla.fuentes:
+        fuentes = {codigo: elegida(codigo) for codigo in regla.fuentes}
+        return [{**variante, "fuentes": fuentes} for variante in regla.variantes]
+    return regla.variantes
+
+
+def resumen(parametros):
+    # Para la pantalla, sin los parámetros de las fuentes, que ya quedan en el registro
+    return json.dumps({k: v for k, v in parametros.items() if k != "fuentes"}, ensure_ascii=False)
 
 
 def elegir(tabla):
@@ -96,7 +109,7 @@ def disenar(con, regla, blanqueo, intentos):
         parametros = regla.fijar(con, variante) if regla.fijar else variante
         filas.append(medir(con, regla, parametros, blanqueo, intentos))
         f = filas[-1]
-        print(f"  {f['parametros']:50} alertas {f['alertas']:>7}  lift {f['lift']:.2f} ({f['lift_por_dia']})  p {f['p']:.2g}")
+        print(f"  {resumen(parametros):50} alertas {f['alertas']:>7}  lift {f['lift']:.2f} ({f['lift_por_dia']})  p {f['p']:.2g}")
     tabla = pd.DataFrame(filas)
     elegida, estado, motivo = elegir(tabla)
 
@@ -113,7 +126,7 @@ def disenar(con, regla, blanqueo, intentos):
         "fecha_alta": date.today().isoformat(), "estado": estado, "motivo": motivo,
     }
     pd.concat([registro, pd.DataFrame([nueva])]).sort_values(["codigo", "version"]).to_csv(REGISTRO, index=False)
-    print(f"{estado.capitalize()}: {elegida['parametros']} (versión {version}). {motivo.capitalize()}")
+    print(f"{estado.capitalize()}: {resumen(json.loads(elegida['parametros']))} (versión {version}). {motivo.capitalize()}")
     tabla.insert(1, "version", version)
     return tabla.assign(elegida=tabla.index == elegida.name)
 

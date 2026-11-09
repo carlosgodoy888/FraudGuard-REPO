@@ -26,6 +26,7 @@ class Regla:
     variantes: list = field(default_factory=list)  # parámetros que se prueban en diseño
     fijar: Callable = None        # (con, parámetros) -> parámetros con los valores que salen de diseño
     base: str = None              # regla de la que toma los parámetros elegidos en diseño
+    fuentes: tuple = ()           # reglas de cuyas alertas parte (R13)
 
 
 def alertas(con, regla, parametros):
@@ -359,6 +360,37 @@ def _r12(p):
     """
 
 
+# ---------- R13: contagio ----------
+
+def _r13(p):
+    # La cuenta que envía la transferencia que dispara una alerta de las fuentes queda señalada
+    # durante el plazo, y con alcance entidad, también las de su misma entidad. Se marcan sus envíos
+    # posteriores, cada uno con la última alerta anterior. Solo el envío, no lo que justificó la alerta.
+    h, entidad = p["horas"], p["alcance"] == "entidad"
+    fuentes = " UNION ALL ".join(f"SELECT '{c}' AS regla, momento, disparo FROM ({REGLAS[c].consulta(q)})"
+                                 for c, q in sorted(p["fuentes"].items()))
+    clave_s, unir_s = ("e.entidad", "JOIN entidades e ON e.cuenta = s.cuenta") if entidad else ("s.cuenta", "")
+    clave_v, unir_v = ("e.entidad", "JOIN entidades e ON e.cuenta = t.origen") if entidad else ("t.origen", "")
+    extra = ", de su misma entidad" if entidad else ""
+    return f"""
+        WITH t AS ({BASE}),
+        fuentes AS ({fuentes}),
+        senaladas AS (
+            SELECT {clave_s} AS clave, s.momento, list_sort(list(DISTINCT s.regla)) AS reglas,
+                   list_sort(list(DISTINCT s.cuenta)) AS cuentas
+            FROM (SELECT f.regla, f.momento, d.origen AS cuenta FROM fuentes f JOIN t d ON d.id = f.disparo) s {unir_s}
+            GROUP BY 1, 2),
+        envios AS (SELECT t.*, {clave_v} AS clave FROM t {unir_v})
+        SELECT v.id AS disparo, v.fecha_hora AS momento,
+               list_sort(list_distinct([v.origen, v.destino] || s.cuentas)) AS cuentas, [v.id] AS justifican,
+               format('{{}} envió {{}} $ a {{}}, {{}} después de una alerta de {{}} sobre {{}}{extra}',
+                      v.origen, {dolares('v.importe_usd')}, v.destino, {plazo('s.momento', 'v.fecha_hora')},
+                      array_to_string(s.reglas, ', '), array_to_string(s.cuentas, ', ')) AS frase
+        FROM envios v ASOF JOIN senaladas s ON s.clave = v.clave AND v.fecha_hora > s.momento
+        WHERE v.fecha_hora - s.momento <= INTERVAL {h} HOUR
+    """
+
+
 def variantes(**opciones):
     """Todas las combinaciones de las opciones, en orden."""
     claves = list(opciones)
@@ -421,5 +453,13 @@ REGLAS = {
     "R12": Regla(
         codigo="R12", nombre="Troceo", patron="Ninguno", indicador="Fraccionamiento",
         memoria=3, consulta=_r12, variantes=variantes(horas=[24, 72], veces=[3, 5]),
+    ),
+    # R13 parte de las reglas que en diseño pasaron el mínimo con lift de al menos 2, cada una con
+    # su versión elegida. Memoria: 3 días de plazo más los 6 que necesitan los abanicos.
+    "R13": Regla(
+        codigo="R13", nombre="Contagio", patron="Ninguno (va a por el blanqueo sin patrón)",
+        indicador="No lo recoge (es revisar toda la actividad del cliente)",
+        memoria=9, consulta=_r13, variantes=variantes(alcance=["entidad", "cuenta"], horas=[24, 72]),
+        fuentes=("R01", "R03", "R04", "R07", "R08", "R10", "R11"),
     ),
 }

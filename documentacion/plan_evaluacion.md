@@ -90,6 +90,7 @@ Algunos detalles:
 - R06 y R08 no tienen variantes propias: usan la versión que eligieron R05 y R07. Así sus alertas son siempre una parte de las de la regla base, y H2 compara lo mismo.
 - R12 usa la franja de 8.000 a 9.999 $, justo por debajo del umbral de declaración de 10.000 $ de Estados Unidos, que no sale de mirar etiquetas.
 - Al principio el paso 8 elegía solo por el lift total. Así R10 se quedó con una variante de 6 alertas y un día con lift 0, que en ajuste no acertó nada. Desde entonces pide también que el lift supere 1 cada día. Con eso solo cambia R10, que se mide otra vez como versión 2; la versión 1 sigue en el registro como descartada y cuenta para Holm.
+- R13 parte de las reglas que en diseño pasaron el mínimo con lift de al menos 2 (R01, R03, R04, R07, R08, R10 y R11), cada una con su versión elegida. Coinciden con las que se quedaron en ajuste, pero las elijo por diseño para que el ajuste de R13 no salga mejor de lo que es. Señala la cuenta que envía la transferencia que hace saltar la alerta, no todas las que salen en ella, porque en los primeros días hay alertas con miles de cuentas de paso. Marca solo sus envíos posteriores dentro del plazo (24 o 72 h), y con alcance entidad también los de las otras cuentas de su entidad, que salen del fichero de cuentas. Las fuentes se calculan con los 9 días de historia que necesita R13, y con más historia algunas alertas dejan de contar como nuevas: R10 da 22 alertas en diseño en vez de 30.
 - Las variantes de R02 y R09 las ajusté después de ver cómo son los ciclos y los repartos del simulador en calentamiento y diseño, sin mirar su lift. Está en el registro de accesos.
 
 ## Las reglas
@@ -108,7 +109,7 @@ Algunos detalles:
 | R10 | Reunión y reparto | Varias cuentas juntan dinero en B, que lo reparte entre otras | Gather-scatter | Combina los dos anteriores |
 | R11 | Cadena | A→B→C→D con importes parecidos y cada paso rápido | Stack y random | Como R04, en cada eslabón |
 | R12 | Troceo | Varias transferencias al mismo destino justo por debajo de un umbral | Ninguno (el simulador no trocea) | Fraccionamiento |
-| R13 | Contagio | Transferencias de cuentas, o de cuentas de su misma entidad, que ya saltaron antes en otra regla | Ninguno (va a por el blanqueo sin patrón) | No lo recoge (es revisar toda la actividad del cliente) |
+| R13 | Contagio | Envíos de una cuenta, o de otra de su misma entidad, poco después de que hiciera saltar otra regla | Ninguno (va a por el blanqueo sin patrón) | No lo recoge (es revisar toda la actividad del cliente) |
 | R00 | Referencia ingenua | El 10 % de transferencias más grandes | Ninguno | Solo para comparar |
 
 Los indicadores son los del *Catálogo de indicadores de riesgo 2024: entidades de crédito*, de la Comisión de Prevención del Blanqueo de Capitales e Infracciones Monetarias. El catálogo no los numera, así que en la tabla les pongo un nombre corto. Esto es lo que dice cada uno:
@@ -155,6 +156,7 @@ Para que nada cuente como prueba a ciegas sin serlo:
 - Las cifras generales del simulador (cuánto blanqueo hay, qué parte va por ACH, cuánto cubren los patrones) se han mirado en todo HI-Small, pero no dicen nada de ninguna regla.
 - Las pistas del anteproyecto (que el contexto ayuda, el salto de moneda, la ida y vuelta) salieron de explorar HI-Small sin abrir los días de prueba. Aun así, por eso la comprobación de verdad de H1 son LI-Small y HI-Medium.
 - La revisión de las trampas y la de la fuga del orden se hicieron solo con los seis primeros días.
+- Para R13 conté en calentamiento y diseño, sin etiquetas, cuántas cuentas señalaba cada fuente y cuántas alertas salían. Así vi lo de las alertas con miles de cuentas.
 - Para ajustar las variantes de R02 y R09 miré cómo son los ciclos y los repartos del simulador en calentamiento y diseño, sin mirar su lift.
 - De LI-Small y HI-Medium solo se conoce el total de transferencias de blanqueo y de intentos con patrón, que el paso 2 imprime al prepararlos (3.565 y 117 en LI-Small, 35.230 y 2.756 en HI-Medium) y que cuadra con la proporción de blanqueo que publica IBM para cada conjunto. No se ha mirado ninguna etiqueta concreta ni ningún patrón.
 

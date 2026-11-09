@@ -16,17 +16,28 @@ from inventados import inventar, sembrar
 
 
 def vista(con, datos):
-    """Deja los datos en la vista transferencias; el primer día es historia y el segundo se mide."""
+    """Deja los datos en la vista transferencias; el primer día es historia y el segundo se mide.
+    La entidad de cada cuenta es su nombre sin el último carácter (C120 a C129 son de C12)."""
     con.register("datos", datos.assign(medir=datos["fecha_hora"] >= pd.Timestamp("2022-09-06")))
     con.execute("CREATE OR REPLACE VIEW transferencias AS SELECT * FROM datos")
+    con.execute("""
+        CREATE OR REPLACE VIEW entidades AS
+        SELECT DISTINCT banco || '/' || cuenta AS cuenta, banco || '/' || left(cuenta, -1) AS entidad
+        FROM (SELECT banco_origen AS banco, cuenta_origen AS cuenta FROM datos
+              UNION SELECT banco_destino, cuenta_destino FROM datos)
+    """)
 
 
 def fijar(datos, codigo):
-    """Los parámetros de la primera variante, fijados con estos datos como se haría en diseño."""
+    """Los parámetros de la primera variante, fijados con estos datos como se haría en diseño.
+    Una regla con fuentes lleva los de la primera variante de cada fuente."""
     regla = REGLAS[codigo]
     with duckdb.connect() as con:
         vista(con, datos)
-        return regla.fijar(con, regla.variantes[0]) if regla.fijar else regla.variantes[0]
+        parametros = regla.fijar(con, regla.variantes[0]) if regla.fijar else regla.variantes[0]
+    if regla.fuentes:
+        parametros = {**parametros, "fuentes": {c: fijar(datos, c) for c in regla.fuentes}}
+    return parametros
 
 
 def ejecutar(datos, codigo, parametros):
@@ -134,6 +145,16 @@ CASOS = [
     ("R12", {"horas": 24, "veces": 3},
      [(1, "A", "B", 9000, USD, USD), (2, "A", "B", 9100, USD, USD), (3, "A", "B", 9200, USD, USD)],
      [(1, "A", "B", 9000, USD, USD), (2, "A", "B", 12000, USD, USD), (3, "A", "B", 9200, USD, USD)]),  # una pasa de 10.000 $
+    # R13 con R07 de fuente: X1 abre un abanico de salida en la hora 5 y después vuelve a enviar
+    ("R13", {"alcance": "cuenta", "horas": 24, "fuentes": {"R07": {"horas": 24, "minimo": 5}}},
+     [(h, "X1", f"D{h}", 500, USD, USD) for h in range(1, 6)] + [(8, "X1", "E", 700, USD, USD)],
+     [(h, "X1", f"D{h}", 500, USD, USD) for h in range(1, 6)] + [(30, "X1", "E", 700, USD, USD)]),  # pasado el plazo
+    ("R13", {"alcance": "cuenta", "horas": 24, "fuentes": {"R07": {"horas": 24, "minimo": 5}}},
+     [(h, "X1", f"D{h}", 500, USD, USD) for h in range(1, 6)] + [(8, "X1", "E", 700, USD, USD)],
+     [(h, "X1", f"D{h}", 500, USD, USD) for h in range(1, 5)] + [(8, "X1", "E", 700, USD, USD)]),  # ese envío es el que hace saltar a R07
+    ("R13", {"alcance": "entidad", "horas": 24, "fuentes": {"R07": {"horas": 24, "minimo": 5}}},
+     [(h, "X1", f"D{h}", 500, USD, USD) for h in range(1, 6)] + [(8, "X2", "E", 700, USD, USD)],
+     [(h, "X1", f"D{h}", 500, USD, USD) for h in range(1, 6)] + [(8, "Y2", "E", 700, USD, USD)]),  # otra entidad
 ]
 
 
@@ -141,6 +162,18 @@ CASOS = [
 def test_casos_hechos_a_mano(codigo, parametros, salta, no_salta):
     assert len(ejecutar(caso(salta), codigo, parametros)) == 1
     assert len(ejecutar(caso(no_salta), codigo, parametros)) == 0
+
+
+def test_el_contagio_por_cuenta_no_ve_las_otras_cuentas_de_la_entidad():
+    filas = [(h, "X1", f"D{h}", 500, USD, USD) for h in range(1, 6)] + [(8, "X2", "E", 700, USD, USD)]
+    parametros = {"alcance": "cuenta", "horas": 24, "fuentes": {"R07": {"horas": 24, "minimo": 5}}}
+    assert ejecutar(caso(filas), "R13", parametros).empty
+
+
+def test_el_contagio_solo_marca_el_envio(datos):
+    # Lo que justificó la alerta de la fuente ya lo cuenta la fuente
+    tabla = ejecutar(datos, "R13", fijar(datos, "R13"))
+    assert all(list(a.justifican) == [a.disparo] for a in tabla.itertuples())
 
 
 @pytest.mark.parametrize("base, contexto", [("R05", "R06"), ("R07", "R08")])
@@ -153,6 +186,19 @@ def test_el_contexto_solo_quita_alertas(datos, base, contexto):
 def test_marcadas_cuenta_cada_transferencia_una_vez():
     tabla = pd.DataFrame({"disparo": [3, 5], "justifican": [[1, 3], [3, 5, 7]]})
     assert marcadas(tabla) == [1, 3, 5, 7]
+
+
+def test_abrir_cruza_las_entidades_con_el_banco_como_numero(tmp_path, monkeypatch):
+    pd.DataFrame({
+        "id": [1], "fecha_hora": pd.to_datetime(["2022-09-05"]), "periodo": ["diseño"],
+        "banco_origen": ["010"], "cuenta_origen": ["A"], "banco_destino": ["0020"], "cuenta_destino": ["B"],
+    }).to_parquet(tmp_path / "hi_small_limpio.parquet")
+    pd.DataFrame({"id_banco": ["10", "20"], "cuenta": ["A", "B"], "id_entidad": ["E1", "E2"]}).to_parquet(
+        tmp_path / "hi_small_cuentas.parquet")
+    monkeypatch.setattr(carga, "PREPARADOS", tmp_path)
+    with duckdb.connect() as con:
+        carga.abrir(con, "hi_small", "diseño")
+        assert con.execute("SELECT * FROM entidades ORDER BY cuenta").fetchall() == [("0020/B", "E2"), ("010/A", "E1")]
 
 
 def test_abrir_trae_la_historia_y_respeta_el_sello(tmp_path, monkeypatch):
