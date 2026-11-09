@@ -106,7 +106,7 @@ def main():
     partes = [
         "# Calidad de los datos",
         "",
-        f"Generado por `pasos/03_informe_calidad.py` el {date.today().strftime('%d/%m/%Y')}. "
+        f"Generado por \"pasos/03_informe_calidad.py\" el {date.today().strftime('%d/%m/%Y')}. "
         "No se edita a mano: si cambian los datos, se vuelve a generar.",
         "",
     ]

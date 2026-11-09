@@ -32,17 +32,17 @@ Antes de diseñar nada revisé, solo con los seis primeros días de HI-Small (ca
 
 A eso se suman tres cosas que se ven sin etiquetas:
 
-- **El arranque.** El primer día todas las parejas que se transfieren dinero son nuevas, el segundo el 38 % y a partir del quinto solo el 4 %. Una regla que use «es la primera vez que se relacionan» no sirve de nada los primeros días.
+- **El arranque.** El primer día todas las parejas que se transfieren dinero son nuevas, el segundo el 38 % y a partir del quinto solo el 4 %. Una regla que use "es la primera vez que se relacionan" no sirve de nada los primeros días.
 - **El ritmo semanal.** El tráfico normal baja a menos de la mitad el fin de semana y el blanqueo no, así que el fin de semana parece sospechoso sin serlo. Los viernes pasa lo contrario: hay entre un tercio y la mitad más de transferencias. Y la prueba final de HI-Small cae justo en viernes y sábado, dos días de la semana que no salen ni en diseño ni en ajuste.
-- **El orden del fichero**, que delataba el blanqueo y ya está arreglado (lo cuento en `datos.md`).
+- **El orden del fichero**, que delataba el blanqueo y ya está arreglado (lo cuento en "datos.md").
 
 La conclusión es una norma: las reglas solo pueden usar estructura, es decir, quién envía a quién, cuándo y con qué importe en relación con otros. No pueden usar la forma de pago, qué moneda concreta es (sí si cambia entre una transferencia y otra), el día o la hora, ni bandas de importe elegidas mirando etiquetas. Lo que sí pueden hacer es dejar fuera las autotransferencias, porque mover dinero entre tus propias cuentas no es blanqueo por sí solo.
 
 ## Qué es una regla y qué es una alerta
 
-Cada regla tiene un código (R01, R02...), un nombre, una versión, el patrón del simulador al que se parece y el indicador del catálogo de indicadores de riesgo de 2024 para entidades de crédito con el que se corresponde (o «sin indicador» si el catálogo no recoge esa forma), sus parámetros y su memoria (cuántos días de historia necesita). Recibe transferencias y devuelve alertas, sin ver nunca las etiquetas.
+Cada regla tiene un código (R01, R02...), un nombre, una versión, el patrón del simulador al que se parece y el indicador del catálogo de indicadores de riesgo de 2024 para entidades de crédito con el que se corresponde (o "sin indicador" si el catálogo no recoge esa forma), sus parámetros y su memoria (cuántos días de historia necesita). Recibe transferencias y devuelve alertas, sin ver nunca las etiquetas.
 
-Una alerta recoge la transferencia que la dispara, el momento, las cuentas implicadas, las transferencias que la justifican y una frase con los hechos, por ejemplo «A envió 9.800 $ a B el día 5 y B le devolvió 9.500 $ el día 6». Las reglas solo miran hacia atrás: una alerta en un momento dado solo usa transferencias hasta ese momento, y las del mismo minuto cuentan como simultáneas. Nada usa el `id` ni el orden del fichero.
+Una alerta recoge la transferencia que la dispara, el momento, las cuentas implicadas, las transferencias que la justifican y una frase con los hechos, por ejemplo "A envió 9.800 $ a B el día 5 y B le devolvió 9.500 $ el día 6". Las reglas solo miran hacia atrás: una alerta en un momento dado solo usa transferencias hasta ese momento, y las del mismo minuto cuentan como simultáneas. Nada usa el "id" ni el orden del fichero.
 
 Se mide por transferencias, porque así vienen las etiquetas: cuentan las que disparan una alerta y las que la justifican. Las cuentas y los casos se dan como información extra.
 
@@ -77,7 +77,7 @@ LI-Small y HI-Medium se preparan con los pasos 2 y 4 sin mirar etiquetas y queda
 
 ## Las reglas que voy a probar
 
-Cada regla trae en el código de 2 a 6 variantes de parámetros, apuntadas antes de mirar. El paso 8 las mide en diseño y elige la de más lift entre las que marcan al menos 20 transferencias cada día. Esa queda en `registro/reglas.csv` como versión nueva y se mide una sola vez en ajuste, también si falla. Si ninguna variante llega a ese mínimo, la regla queda descartada en diseño y no pasa a ajuste. Los umbrales van relativos a la propia cuenta cuando tiene sentido, con un mínimo fijo, porque la prueba final cae en viernes y sábado. R00 tiene una sola variante: su corte es el percentil 90 del importe en diseño.
+Cada regla trae en el código de 2 a 6 variantes de parámetros, apuntadas antes de mirar. El paso 8 las mide en diseño y elige la de más lift entre las que marcan al menos 20 transferencias cada día. Esa queda en "registro/reglas.csv" como versión nueva y se mide una sola vez en ajuste, también si falla. Si ninguna variante llega a ese mínimo, la regla queda descartada en diseño y no pasa a ajuste. Los umbrales van relativos a la propia cuenta cuando tiene sentido, con un mínimo fijo, porque la prueba final cae en viernes y sábado. R00 tiene una sola variante: su corte es el percentil 90 del importe en diseño. R06 y R08 no tienen variantes propias: usan la versión que eligieron R05 y R07, así sus alertas son siempre una parte de las de la regla base y H2 compara lo mismo.
 
 | Código | Regla | Qué busca | Patrón del simulador | Indicador del catálogo |
 | --- | --- | --- | --- | --- |
@@ -98,13 +98,13 @@ Cada regla trae en el código de 2 a 6 variantes de parámetros, apuntadas antes
 
 Los indicadores son los del *Catálogo de indicadores de riesgo 2024: entidades de crédito* de la Comisión de Prevención del Blanqueo de Capitales e Infracciones Monetarias. El catálogo no los numera, así que en la tabla les pongo un nombre corto y aquí va lo que dice cada uno:
 
-- **Cuenta que solo recibe de terceros** (apartado «En la operativa con cuentas y depósitos»): «Cuentas que registran como única actividad la recepción de transferencias de fondos procedentes de terceros».
-- **Muchos ordenantes, un beneficiario** y **un ordenante, muchos beneficiarios** (mismo apartado): cuentas que canalizan los fondos de un ordenante «hacia múltiples beneficiarios» o que los reciben «desde múltiples ordenantes hacia un mismo beneficiario».
-- **Fraccionamiento** (apartado «De fraccionamiento de las operaciones»): «La realización por un mismo cliente, o por varios que actúan de forma coordinada, de varias operaciones del mismo tipo».
+- **Cuenta que solo recibe de terceros** (apartado "En la operativa con cuentas y depósitos"): "Cuentas que registran como única actividad la recepción de transferencias de fondos procedentes de terceros".
+- **Muchos ordenantes, un beneficiario** y **un ordenante, muchos beneficiarios** (mismo apartado): cuentas que canalizan los fondos de un ordenante "hacia múltiples beneficiarios" o que los reciben "desde múltiples ordenantes hacia un mismo beneficiario".
+- **Fraccionamiento** (apartado "De fraccionamiento de las operaciones"): "La realización por un mismo cliente, o por varios que actúan de forma coordinada, de varias operaciones del mismo tipo".
 
 Del salto de moneda, el catálogo solo recoge los cambios de moneda en efectivo, no en transferencias. Varias reglas no tienen indicador explícito (los ciclos, la ida y vuelta, el salto de moneda o las cadenas), y lo diré tal cual: también es un dato saber qué formas del blanqueo se quedan fuera del catálogo. El patrón bipartite del simulador no tiene regla propia; lo cubren en parte R09 y R10.
 
-R12 espero que falle, porque el troceo no está entre los patrones del simulador; si falla, también es un resultado. R13 es la apuesta nueva: en el simulador, cada organización criminal controla todas las cuentas de sus patrones, y su blanqueo «sin patrón» son sus otros pagos. Revisar toda la actividad de un cliente que ya ha saltado es lo que hace un banco de verdad, y es la única forma razonable de llegar al casi 40 % de blanqueo que ninguna regla de patrones ve. La cuenta dormida que se despierta (el catálogo sí la recoge: «Cuentas que permanecen inactivas durante un tiempo» y que de pronto empiezan a moverse) la dejo fuera, porque con 10 días no se puede definir «dormida» en serio.
+R12 espero que falle, porque el troceo no está entre los patrones del simulador; si falla, también es un resultado. R13 es la apuesta nueva: en el simulador, cada organización criminal controla todas las cuentas de sus patrones, y su blanqueo "sin patrón" son sus otros pagos. Revisar toda la actividad de un cliente que ya ha saltado es lo que hace un banco de verdad, y es la única forma razonable de llegar al casi 40 % de blanqueo que ninguna regla de patrones ve. La cuenta dormida que se despierta (el catálogo sí la recoge: "Cuentas que permanecen inactivas durante un tiempo" y que de pronto empiezan a moverse) la dejo fuera, porque con 10 días no se puede definir "dormida" en serio.
 
 ## Las hipótesis
 
@@ -119,13 +119,13 @@ Las cinco del anteproyecto se mantienen; aquí concreto cómo se miden. La sexta
 | H5 | Las reglas siguen funcionando solo con ACH | H1 repetida con alertas y señuelos solo dentro de ACH | Cada regla que pasa H1 sigue pasando dentro de ACH. La que no, se apoyaba en la manía del simulador y lo digo |
 | H6 | Las reglas también encuentran blanqueo que no sigue ningún patrón conocido | H1 repetida quitando del cálculo el blanqueo que sí está en los patrones | Al menos una regla supera al azar con p < 0,05 después de Holm. Espero que solo lo consiga R13 |
 
-En H3, las cuatro opciones usan las mismas variables, calculadas solo con el pasado de cada cuenta: importe en dólares, si es autotransferencia, cuánto ha movido la cuenta antes, con cuántas cuentas distintas, si la relación es nueva y cuánto hace de su última transferencia. Nunca la forma de pago, la moneda concreta ni el `id`. Se eligen en ajuste con la misma regla que el modelo de tarjetas: gana la PR-AUC más alta, salvo que una opción más sencilla no sea claramente peor.
+En H3, las cuatro opciones usan las mismas variables, calculadas solo con el pasado de cada cuenta: importe en dólares, si es autotransferencia, cuánto ha movido la cuenta antes, con cuántas cuentas distintas, si la relación es nueva y cuánto hace de su última transferencia. Nunca la forma de pago, la moneda concreta ni el "id". Se eligen en ajuste con la misma regla que el modelo de tarjetas: gana la PR-AUC más alta, salvo que una opción más sencilla no sea claramente peor.
 
 Además doy tres análisis sin criterio de éxito: qué tipologías cubre cada regla, si los resultados aguantan con señuelos más simples (solo del mismo día) y cuánto saca la referencia ingenua.
 
 ## La congelación
 
-Igual que con el modelo de tarjetas, la congelación es una etiqueta de git, `freeze-v1`. Con ella quedan fijos el código de las reglas, los señuelos y la puntuación, `registro/reglas.csv` con el estado final de cada versión, las opciones de H3 y este plan. Después, una sola vez y en este orden:
+Igual que con el modelo de tarjetas, la congelación es una etiqueta de git, "freeze-v1". Con ella quedan fijos el código de las reglas, los señuelos y la puntuación, "registro/reglas.csv" con el estado final de cada versión, las opciones de H3 y este plan. Después, una sola vez y en este orden:
 
 1. Se abre la prueba final de HI-Small y se miden H2, H3, H5 y H6, además del lift de cada regla.
 2. Se pasa LI-Small.
@@ -139,5 +139,5 @@ Para que nada cuente como prueba a ciegas sin serlo:
 
 - Las cifras generales del simulador (cuánto blanqueo hay, qué parte va por ACH, cuánto cubren los patrones) se han mirado en todo HI-Small, pero no dicen nada de ninguna regla.
 - Las pistas del anteproyecto (que el contexto ayuda, el salto de moneda, la ida y vuelta) salieron de explorar HI-Small sin abrir los días de prueba. Aun así, por eso la comprobación de verdad de H1 son LI-Small y HI-Medium.
-- La revisión de trampas de este documento y la de la fuga del orden se hicieron solo con los seis primeros días. Están apuntadas en `registro/accesos_etiquetas.csv`.
+- La revisión de trampas de este documento y la de la fuga del orden se hicieron solo con los seis primeros días. Están apuntadas en "registro/accesos_etiquetas.csv".
 - De LI-Small y HI-Medium solo se conoce el total de transferencias de blanqueo y de intentos con patrón, que el paso 2 imprime al prepararlos (3.565 y 117 en LI-Small, 35.230 y 2.756 en HI-Medium) y que cuadra con la proporción de blanqueo que publica IBM para cada conjunto. No se ha mirado ninguna etiqueta concreta ni ningún patrón.

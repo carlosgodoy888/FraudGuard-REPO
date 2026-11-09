@@ -4,3 +4,7 @@ R01,1,Ida y vuelta,Ciclo (de dos cuentas),No lo recoge,"{""horas"": 24, ""tolera
 R02,1,Ciclo en orden,Ciclo,No lo recoge,"{""saltos"": 5, ""horas"": 96, ""tolerancia"": 0.2}",4,2026-11-09,descartada en diseño,ninguna variante marca 20 transferencias cada día (variantes probadas: 4)
 R03,1,Salto de moneda,Ninguno concreto,No lo recoge,"{""horas"": 6, ""tolerancia"": 0.25}",1,2026-11-09,se queda,la de más lift en diseño (variantes probadas: 4)
 R04,1,Paso rápido,Random y stack,Cuenta que solo recibe de terceros,"{""horas"": 6, ""reenvio"": 0.9}",1,2026-11-09,se queda,la de más lift en diseño (variantes probadas: 4)
+R05,1,Abanico de entrada,Fan-in,"Muchos ordenantes, un beneficiario","{""horas"": 24, ""minimo"": 5}",6,2026-11-09,descartada,la de más lift en diseño (variantes probadas: 4)
+R06,1,Abanico de entrada con contexto,Fan-in,El mismo que R05,"{""horas"": 24, ""minimo"": 5}",6,2026-11-09,descartada,la de más lift en diseño (variantes probadas: 1)
+R07,1,Abanico de salida,Fan-out,"Un ordenante, muchos beneficiarios","{""horas"": 72, ""minimo"": 5}",6,2026-11-09,se queda,la de más lift en diseño (variantes probadas: 4)
+R08,1,Abanico de salida con contexto,Fan-out,El mismo que R07,"{""horas"": 72, ""minimo"": 5}",6,2026-11-09,se queda,la de más lift en diseño (variantes probadas: 1)

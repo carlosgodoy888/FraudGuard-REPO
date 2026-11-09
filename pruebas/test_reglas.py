@@ -108,6 +108,20 @@ CASOS = [
     ("R04", {"horas": 6, "reenvio": 0.9},
      [(1, "A", "B", 1000, USD, USD), (2, "B", "C", 950, USD, USD)],
      [(1, "A", "B", 1000, USD, USD), (2, "B", "C", 500, USD, USD)]),        # solo reenvía la mitad
+    ("R05", {"horas": 24, "minimo": 5},
+     [(h, f"O{h}", "B", 500, USD, USD) for h in range(1, 6)],
+     [(h, f"O{h}", "B", 500, USD, USD) for h in range(1, 5)]),             # solo 4 orígenes
+    ("R06", {"horas": 24, "minimo": 5},
+     [(h, f"O{h}", "B", 500, USD, USD) for h in range(1, 6)],
+     [(h, f"O{h}", "B", 500, USD, USD) for h in range(1, 4)]
+     + [(59 + h, f"O{h}", "B", 500, USD, USD) for h in range(1, 6)]),     # 3 de los 5 ya le habían enviado
+    ("R07", {"horas": 24, "minimo": 5},
+     [(h, "B", f"D{h}", 500, USD, USD) for h in range(1, 6)],
+     [(h, "B", f"D{h}", 500, USD, USD) for h in range(1, 5)]),             # solo 4 destinos
+    ("R08", {"horas": 24, "minimo": 5},
+     [(h, "B", f"D{h}", 500, USD, USD) for h in range(1, 6)],
+     [(h, "B", f"D{h}", 500, USD, USD) for h in range(1, 4)]
+     + [(59 + h, "B", f"D{h}", 500, USD, USD) for h in range(1, 6)]),     # 3 de los 5 ya eran destinos
 ]
 
 
@@ -115,6 +129,13 @@ CASOS = [
 def test_casos_hechos_a_mano(codigo, parametros, salta, no_salta):
     assert len(ejecutar(caso(salta), codigo, parametros)) == 1
     assert len(ejecutar(caso(no_salta), codigo, parametros)) == 0
+
+
+@pytest.mark.parametrize("base, contexto", [("R05", "R06"), ("R07", "R08")])
+def test_el_contexto_solo_quita_alertas(datos, base, contexto):
+    # Para H2, las alertas con contexto tienen que ser siempre una parte de las de la regla base
+    for parametros in REGLAS[base].variantes:
+        assert set(ejecutar(datos, contexto, parametros)["disparo"]) <= set(ejecutar(datos, base, parametros)["disparo"])
 
 
 def test_marcadas_cuenta_cada_transferencia_una_vez():

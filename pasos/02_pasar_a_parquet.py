@@ -91,7 +91,7 @@ def convertir_ulb(con):
 
 
 def leer_patrones(ruta):
-    # Cada intento de blanqueo va entre «BEGIN LAUNDERING ATTEMPT - TIPO» y «END ...»
+    # Cada intento de blanqueo va entre "BEGIN LAUNDERING ATTEMPT - TIPO" y "END ..."
     filas, intento, tipologia = [], 0, None
     with open(ruta, encoding="utf-8") as f:
         for linea in f:

@@ -1,6 +1,6 @@
 # Calidad de los datos
 
-Generado por `pasos/03_informe_calidad.py` el 08/11/2026. No se edita a mano: si cambian los datos, se vuelve a generar.
+Generado por "pasos/03_informe_calidad.py" el 08/11/2026. No se edita a mano: si cambian los datos, se vuelve a generar.
 
 ## ULB: compras con tarjeta
 

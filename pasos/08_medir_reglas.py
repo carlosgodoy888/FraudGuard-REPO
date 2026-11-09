@@ -1,7 +1,8 @@
 """Paso 8: medir una regla de blanqueo con señuelos.
 
 - En diseño se miden todas sus variantes y se elige la de más lift entre las que marcan al menos
-  20 transferencias cada día. Se puede repetir; la elegida queda en registro/reglas.csv.
+  20 transferencias cada día. Se puede repetir; la elegida queda en registro/reglas.csv. Las
+  reglas con contexto (R06 y R08) usan la versión que eligió su regla base.
 - En ajuste se mide la versión elegida una sola vez. Después se recalcula Holm con todas las
   versiones medidas en ajuste y se decide cuáles se quedan.
 
@@ -52,9 +53,20 @@ def leer_registro():
     return pd.read_csv(REGISTRO, dtype={"version": "Int64"})
 
 
+def variantes_de(regla):
+    """Las variantes que se miden en diseño. Una regla con base usa la versión que eligió su base."""
+    if not regla.base:
+        return regla.variantes
+    registro = leer_registro()
+    base = registro[registro["codigo"] == regla.base]
+    if base.empty:
+        raise SystemExit(f"Primero hay que medir {regla.base} en diseño")
+    return [json.loads(base.iloc[-1]["parametros"])]
+
+
 def disenar(con, regla, blanqueo, intentos):
     filas = []
-    for variante in regla.variantes:
+    for variante in variantes_de(regla):
         parametros = regla.fijar(con, variante) if regla.fijar else variante
         filas.append(medir(con, regla, parametros, blanqueo, intentos))
         f = filas[-1]

@@ -32,6 +32,8 @@ FORMAS = {
               (120, "C", "D", 910, "US Dollar", "US Dollar"), (180, "D", "A", 880, "US Dollar", "US Dollar")],
     "salto de moneda": [(0, "A", "B", 1000, "Euro", "Euro"), (120, "B", "C", 990, "US Dollar", "US Dollar")],
     "paso rápido": [(0, "A", "B", 1000, "US Dollar", "US Dollar"), (60, "B", "C", 950, "US Dollar", "US Dollar")],
+    "abanico de entrada": [(10 * i, f"O{i}", "B", 500, "US Dollar", "US Dollar") for i in range(6)],
+    "abanico de salida": [(10 * i, "B", f"D{i}", 500, "US Dollar", "US Dollar") for i in range(6)],
 }
 
 

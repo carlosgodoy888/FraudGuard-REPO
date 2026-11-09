@@ -40,7 +40,7 @@ def cargar(conjunto, periodos, abrir_prueba=False):
 
 
 def abrir(con, conjunto, periodo, memoria=0, abrir_prueba=False):
-    """Deja en la vista transferencias un periodo y los `memoria` días anteriores.
+    """Deja en la vista transferencias un periodo y, antes, tantos días como diga memoria.
 
     Los días anteriores solo sirven de historia: la columna medir dice qué filas son del periodo.
     No se carga nada en memoria, así que vale también para HI-Medium.

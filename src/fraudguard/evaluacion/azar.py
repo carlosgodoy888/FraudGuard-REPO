@@ -91,7 +91,7 @@ def comparar(con, marcadas, blanqueo, agrupacion="completa", solo_ach=False, qui
 
 
 def p_exacta(grupos, aciertos):
-    """Probabilidad de acertar al menos `aciertos` por suerte.
+    """Probabilidad de tener al menos tantos aciertos por pura suerte.
 
     grupos: (transferencias, de ellas blanqueo, de ellas marcadas) de cada grupo.
     """

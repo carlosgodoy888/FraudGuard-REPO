@@ -10,10 +10,10 @@ En desarrollo. Los datos están preparados, el modelo de fraude con tarjeta est�
 
 ## Documentación
 
-- `documentacion/datos.md`: qué datos uso y qué les he hecho.
-- `documentacion/calidad_datos.md`: las cifras de calidad, generadas por el paso 3.
-- `documentacion/modelo_tarjetas.md`: cómo elegí y probé el modelo de tarjetas, y qué salió.
-- `documentacion/plan_evaluacion.md`: cómo voy a medir las reglas de blanqueo, decidido antes de hacerlas.
+- "documentacion/datos.md": qué datos uso y qué les he hecho.
+- "documentacion/calidad_datos.md": las cifras de calidad, generadas por el paso 3.
+- "documentacion/modelo_tarjetas.md": cómo elegí y probé el modelo de tarjetas, y qué salió.
+- "documentacion/plan_evaluacion.md": cómo voy a medir las reglas de blanqueo, decidido antes de hacerlas.
 
 ## Instalación
 
@@ -26,14 +26,14 @@ source .venv/bin/activate
 
 ## Datos
 
-No están en el repositorio. Se descargan de Kaggle y se guardan en `datos/originales/`:
+No están en el repositorio. Se descargan de Kaggle y se guardan en "datos/originales/":
 
-- `ulb/creditcard.csv`: Credit Card Fraud Detection (ULB).
-- `ibm_aml/`: HI-Small, LI-Small y HI-Medium de IBM Transactions for Anti Money Laundering (versión 8).
+- "ulb/creditcard.csv": Credit Card Fraud Detection (ULB).
+- "ibm_aml/": HI-Small, LI-Small y HI-Medium de IBM Transactions for Anti Money Laundering (versión 8).
 
 ## Cómo se reproduce
 
-Con los datos ya en `datos/originales/`, los pasos van en orden:
+Con los datos ya en "datos/originales/", los pasos van en orden:
 
 ```bash
 uv run python pasos/01_registrar_datos.py
@@ -52,10 +52,10 @@ El paso 7 comprueba con los días de diseño que la comparación con el azar fun
 
 ## Carpetas
 
-- `src/fraudguard/`: el código.
-- `pasos/`: los scripts, en orden.
-- `pruebas/`: las pruebas.
-- `registro/`: la ficha de los datos.
-- `cuadernos/`: la exploración.
-- `experimentos/`: los resultados.
-- `documentacion/`: la documentación y la memoria.
+- "src/fraudguard/": el código.
+- "pasos/": los scripts, en orden.
+- "pruebas/": las pruebas.
+- "registro/": la ficha de los datos.
+- "cuadernos/": la exploración.
+- "experimentos/": los resultados.
+- "documentacion/": la documentación y la memoria.

@@ -25,6 +25,7 @@ class Regla:
     consulta: Callable            # parámetros -> SQL que devuelve las columnas de COLUMNAS
     variantes: list = field(default_factory=list)  # parámetros que se prueban en diseño
     fijar: Callable = None        # (con, parámetros) -> parámetros con los valores que salen de diseño
+    base: str = None              # regla de la que toma los parámetros elegidos en diseño
 
 
 def alertas(con, regla, parametros):
@@ -182,6 +183,59 @@ def _r04(p):
     """
 
 
+# ---------- R05 a R08: abanicos ----------
+
+def _abanico(p, lado, contexto=False):
+    # Una cuenta recibe de (o envía a) muchas cuentas distintas en el plazo: al menos un mínimo y el
+    # doble que en el plazo anterior. Avisa al entrar en el abanico, no mientras sigue dentro.
+    cuenta, otra = ("destino", "origen") if lado == "entrada" else ("origen", "destino")
+    verbo = "recibió de" if lado == "entrada" else "envió a"
+    h = p["horas"]
+    condiciones, extra = [], ""
+    if contexto:
+        # La mayoría son relaciones nuevas: la pareja no aparece antes del plazo
+        condiciones.append(f"avg((j.primera >= a.momento - INTERVAL {h} HOUR)::INT) >= 0.5")
+        extra = ", la mayoría por primera vez"
+        if lado == "entrada":
+            # y llegan en una moneda que no es la que más recibía la cuenta antes del plazo
+            condiciones.append("(any_value(m.moneda) IS NULL OR avg((j.moneda_recibida <> m.moneda)::INT) >= 0.5)")
+            extra += " y en una moneda que no es la habitual"
+    return f"""
+        WITH t AS ({BASE}),
+        cuentas AS (
+            SELECT id, fecha_hora, importe_usd, moneda_recibida, {cuenta} AS cuenta, {otra} AS otra,
+                   min(fecha_hora) OVER (PARTITION BY {cuenta}, {otra}) AS primera,
+                   count(DISTINCT {otra}) OVER (PARTITION BY {cuenta} ORDER BY fecha_hora
+                       RANGE BETWEEN INTERVAL {h} HOUR PRECEDING AND CURRENT ROW) AS ahora,
+                   count(DISTINCT {otra}) OVER (PARTITION BY {cuenta} ORDER BY fecha_hora
+                       RANGE BETWEEN INTERVAL {2 * h} HOUR PRECEDING AND INTERVAL {h} HOUR PRECEDING) AS antes
+            FROM t),
+        dentro AS (
+            SELECT *, ahora >= {p['minimo']} AND ahora >= 2 * antes AS abanico FROM cuentas),
+        alertas AS (
+            SELECT id AS disparo, fecha_hora AS momento, cuenta, ahora
+            FROM (SELECT *, max(CASE WHEN abanico THEN fecha_hora END) OVER (PARTITION BY cuenta ORDER BY fecha_hora
+                      RANGE BETWEEN UNBOUNDED PRECEDING AND INTERVAL 1 MINUTE PRECEDING) AS anterior
+                  FROM dentro)
+            WHERE abanico AND (anterior IS NULL OR fecha_hora - anterior > INTERVAL {h} HOUR)
+            QUALIFY row_number() OVER (PARTITION BY cuenta, fecha_hora ORDER BY importe_usd DESC, otra) = 1),
+        habitual AS (
+            SELECT a.disparo, c.moneda_recibida AS moneda
+            FROM alertas a JOIN cuentas c ON c.cuenta = a.cuenta AND c.fecha_hora < a.momento - INTERVAL {h} HOUR
+            GROUP BY a.disparo, c.moneda_recibida
+            QUALIFY row_number() OVER (PARTITION BY a.disparo ORDER BY count(*) DESC, c.moneda_recibida) = 1)
+        SELECT a.disparo, a.momento, list_sort(list_distinct([a.cuenta] || list(j.otra))) AS cuentas,
+               list(j.id) AS justifican,
+               format('{{}} {verbo} {{}} cuentas distintas en {h} h, más del doble que en las {h} h anteriores{extra}: {{}}',
+                      a.cuenta, a.ahora, array_to_string(list_sort(list_distinct(list(j.otra))), ', ')) AS frase
+        FROM alertas a
+        JOIN cuentas j ON j.cuenta = a.cuenta AND j.fecha_hora BETWEEN a.momento - INTERVAL {h} HOUR AND a.momento
+        LEFT JOIN habitual m ON m.disparo = a.disparo
+        GROUP BY a.disparo, a.momento, a.cuenta, a.ahora
+        {"HAVING " + " AND ".join(condiciones) if condiciones else ""}
+    """
+
+
 def variantes(**opciones):
     """Todas las combinaciones de las opciones, en orden."""
     claves = list(opciones)
@@ -208,5 +262,25 @@ REGLAS = {
     "R04": Regla(
         codigo="R04", nombre="Paso rápido", patron="Random y stack", indicador="Cuenta que solo recibe de terceros",
         memoria=1, consulta=_r04, variantes=variantes(horas=[6, 24], reenvio=[0.8, 0.9]),
+    ),
+    # R06 y R08 son R05 y R07 con contexto: usan los parámetros que eligieron ellas (base) para que
+    # sus alertas sean siempre una parte de las de la regla base, como pide H2
+    "R05": Regla(
+        codigo="R05", nombre="Abanico de entrada", patron="Fan-in", indicador="Muchos ordenantes, un beneficiario",
+        memoria=6, consulta=lambda p: _abanico(p, "entrada"), variantes=variantes(horas=[24, 72], minimo=[5, 10]),
+    ),
+    "R06": Regla(
+        codigo="R06", nombre="Abanico de entrada con contexto", patron="Fan-in", indicador="El mismo que R05",
+        memoria=6, consulta=lambda p: _abanico(p, "entrada", contexto=True),
+        variantes=variantes(horas=[24, 72], minimo=[5, 10]), base="R05",
+    ),
+    "R07": Regla(
+        codigo="R07", nombre="Abanico de salida", patron="Fan-out", indicador="Un ordenante, muchos beneficiarios",
+        memoria=6, consulta=lambda p: _abanico(p, "salida"), variantes=variantes(horas=[24, 72], minimo=[5, 10]),
+    ),
+    "R08": Regla(
+        codigo="R08", nombre="Abanico de salida con contexto", patron="Fan-out", indicador="El mismo que R07",
+        memoria=6, consulta=lambda p: _abanico(p, "salida", contexto=True),
+        variantes=variantes(horas=[24, 72], minimo=[5, 10]), base="R07",
     ),
 }
