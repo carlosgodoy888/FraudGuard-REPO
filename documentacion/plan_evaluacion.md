@@ -77,7 +77,7 @@ LI-Small y HI-Medium se preparan con los pasos 2 y 4 sin mirar etiquetas y queda
 
 ## Las reglas que voy a probar
 
-Los parámetros se fijan en diseño y cada regla se apunta en `registro/reglas.csv` antes de medirla, también las que fallen.
+Cada regla trae en el código de 2 a 6 variantes de parámetros, apuntadas antes de mirar. El paso 8 las mide en diseño y elige la de más lift entre las que marcan al menos 20 transferencias cada día. Esa queda en `registro/reglas.csv` como versión nueva y se mide una sola vez en ajuste, también si falla. Los umbrales van relativos a la propia cuenta cuando tiene sentido, con un mínimo fijo, porque la prueba final cae en viernes y sábado. R00 tiene una sola variante: su corte es el percentil 90 del importe en diseño.
 
 | Código | Regla | Qué busca | Patrón del simulador | Indicador del catálogo |
 | --- | --- | --- | --- | --- |

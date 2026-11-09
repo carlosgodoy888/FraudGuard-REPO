@@ -1,0 +1,2 @@
+regla,version,parametros,alertas,alertas_por_dia,marcadas,aciertos,esperados,lift,p,lift_por_dia,lift_dia_minimo,marcadas_dia_minimo,marcadas_por_acierto,cuentas,intentos,p_holm,se_queda
+R00,1,"{""percentil"": 0.9, ""corte_usd"": 22850.95}",96359,48163 48196,96359,52,92.0,0.565,0.9999992021368991,0.52 0.60,0.5221571667315077,48163,1853.1,46284,19,0.9999992021368991,False

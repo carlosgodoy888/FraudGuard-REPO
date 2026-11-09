@@ -1,1 +1,2 @@
 codigo,version,nombre,patron_simulador,indicador_catalogo,parametros,memoria_dias,fecha_alta,estado,motivo
+R00,1,Referencia ingenua,Ninguno,Solo para comparar,"{""percentil"": 0.9, ""corte_usd"": 22850.95}",0,2026-11-09,descartada,la de más lift en diseño (variantes probadas: 1)

@@ -37,3 +37,20 @@ def cargar(conjunto, periodos, abrir_prueba=False):
     periodos = comprobar_periodos(periodos, abrir_prueba)
     fichero = PREPARADOS / f"{conjunto}_limpio.parquet"
     return duckdb.sql(f"SELECT * FROM '{fichero}' WHERE periodo IN ({como_lista(periodos)}) ORDER BY id").df()
+
+
+def abrir(con, conjunto, periodo, memoria=0, abrir_prueba=False):
+    """Deja en la vista transferencias un periodo y los `memoria` días anteriores.
+
+    Los días anteriores solo sirven de historia: la columna medir dice qué filas son del periodo.
+    No se carga nada en memoria, así que vale también para HI-Medium.
+    """
+    comprobar_periodos(periodo, abrir_prueba)
+    fichero = PREPARADOS / f"{conjunto}_limpio.parquet"
+    inicio = con.execute(f"SELECT CAST(min(fecha_hora) AS DATE) FROM '{fichero}' WHERE periodo = '{periodo}'").fetchall()[0][0]
+    con.execute(f"""
+        CREATE OR REPLACE VIEW transferencias AS
+        SELECT *, periodo = '{periodo}' AS medir FROM '{fichero}'
+        WHERE periodo = '{periodo}'
+           OR (fecha_hora >= DATE '{inicio}' - INTERVAL {int(memoria)} DAY AND fecha_hora < DATE '{inicio}')
+    """)

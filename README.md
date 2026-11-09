@@ -48,7 +48,7 @@ Si el registro de los datos ya existe, el paso 1 no lo reescribe: comprueba que 
 
 Los pasos 5 y 6 eligen y prueban el modelo de tarjetas. El 6 ya se ejecutó y no se puede repetir: la prueba final solo se abre una vez.
 
-El paso 7 comprueba con los días de diseño que la comparación con el azar funciona.
+El paso 7 comprueba con los días de diseño que la comparación con el azar funciona. El paso 8 mide cada regla: en diseño se puede repetir y en ajuste, una sola vez por versión.
 
 ## Carpetas
 
