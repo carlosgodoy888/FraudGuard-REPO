@@ -37,7 +37,7 @@ Con los datos ya en `datos/originales/`, los pasos van en orden:
 
 ```bash
 uv run python pasos/01_registrar_datos.py
-uv run python pasos/02_pasar_a_parquet.py
+uv run python pasos/02_pasar_a_parquet.py --todos
 uv run python pasos/03_informe_calidad.py
 uv run python pasos/04_limpiar_y_repartir.py
 uv run pytest

@@ -132,4 +132,4 @@ Para que nada cuente como prueba a ciegas sin serlo:
 - Las cifras generales del simulador (cuánto blanqueo hay, qué parte va por ACH, cuánto cubren los patrones) se han mirado en todo HI-Small, pero no dicen nada de ninguna regla.
 - Las pistas del anteproyecto (que el contexto ayuda, el salto de moneda, la ida y vuelta) salieron de explorar HI-Small sin abrir los días de prueba. Aun así, por eso la comprobación de verdad de H1 son LI-Small y HI-Medium.
 - La revisión de trampas de este documento y la de la fuga del orden se hicieron solo con los seis primeros días. Están apuntadas en `registro/accesos_etiquetas.csv`.
-- De LI-Small y HI-Medium no se ha mirado ninguna etiqueta ni ningún patrón.
+- De LI-Small y HI-Medium solo se conoce el total de transferencias de blanqueo y de intentos con patrón, que el paso 2 imprime al prepararlos (3.565 y 117 en LI-Small, 35.230 y 2.756 en HI-Medium) y que coincide con lo que publica IBM. No se ha mirado ninguna etiqueta concreta ni ningún patrón.

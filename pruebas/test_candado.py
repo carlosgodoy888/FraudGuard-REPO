@@ -69,13 +69,18 @@ def test_solo_quien_debe_nombra_cada_carpeta(palabra):
 
 # ---------- Los datos ----------
 
-@pytest.mark.parametrize("fichero", ["ulb", "ulb_limpio", "hi_small", "hi_small_limpio", "hi_small_cuentas"])
+@pytest.mark.parametrize("fichero", [
+    "ulb", "ulb_limpio",
+    *(f"{c}{parte}" for c in ("hi_small", "li_small", "hi_medium") for parte in ("", "_limpio", "_cuentas")),
+])
 def test_preparados_sin_etiqueta(fichero):
     columnas = {c for c, *_ in duckdb.sql(f"DESCRIBE SELECT * FROM {ruta(fichero)}").fetchall()}
     assert not columnas & COLUMNAS_DE_ETIQUETA
 
 
-@pytest.mark.parametrize("fichero, tiempo", [("ulb", "Time"), ("hi_small", "fecha_hora")])
+@pytest.mark.parametrize("fichero, tiempo", [
+    ("ulb", "Time"), ("hi_small", "fecha_hora"), ("li_small", "fecha_hora"), ("hi_medium", "fecha_hora"),
+])
 def test_el_id_no_sigue_el_orden_del_fichero(fichero, tiempo):
     # El id tiene que salir de ordenar por tiempo y, en los empates, por la huella de la fila
     t = ruta(fichero)
@@ -96,6 +101,13 @@ def test_el_id_no_sigue_el_orden_del_fichero(fichero, tiempo):
 def test_la_prueba_sigue_sellada(pedir):
     with pytest.raises(PermissionError):
         pedir("hi_small", ["diseño", "prueba"], motivo="comprobar el sello")
+
+
+@pytest.mark.parametrize("pedir", [puerta.etiquetas, puerta.patrones])
+@pytest.mark.parametrize("conjunto", ["li_small", "hi_medium"])
+def test_las_replicas_siguen_selladas(pedir, conjunto):
+    with pytest.raises(PermissionError):
+        pedir(conjunto, "réplica", motivo="comprobar el sello")
 
 
 def test_hay_que_dar_un_motivo():

@@ -28,7 +28,7 @@ Hay varios conjuntos. Los HI tienen más blanqueo y los LI menos. Yo uso tres:
 | LI-Small | 6.924.049 | Repetir la prueba con menos blanqueo |
 | HI-Medium | 31.898.238 | Repetir la prueba a más escala |
 
-LI-Small y HI-Medium de momento solo están registrados. No los preparo hasta congelar las reglas, para no diseñarlas pensando en ellos sin darme cuenta. Para el plan de evaluación solo los miré por encima, sin abrir la columna de blanqueo ni los patrones: LI-Small dura 10 días como HI-Small y HI-Medium 16, los dos con su cola.
+LI-Small y HI-Medium no se usan para diseñar nada. Los he preparado igual que HI-Small, sin abrir la columna de blanqueo ni los patrones, y quedan sellados hasta congelar las reglas, para no diseñarlas pensando en ellos sin darme cuenta. LI-Small dura 10 días, como HI-Small, y HI-Medium 16, los dos con su cola.
 
 Cada conjunto trae tres ficheros: las transferencias, las cuentas con la entidad a la que pertenecen y unos patrones con intentos de blanqueo conocidos. A las columnas les he puesto nombres en castellano, como `fecha_hora`, `banco_origen`, `importe_pagado`, `moneda_pago`, `formato_pago` o `es_blanqueo`.
 
@@ -38,7 +38,7 @@ La simulación va del 1 al 10 de septiembre de 2022. Del 11 al 18 solo quedan 1.
 
 Lo que más me llamó la atención es lo de ACH: más del 80 % del blanqueo va por ACH, cuando en el total solo es un 12 %. Es una manía del simulador y no algo que pase en la realidad. Por eso ninguna regla usa la forma de pago, y los resultados los miraré también solo dentro de ACH.
 
-Revisándolo me encontré con otro detalle, este bastante más escondido. Como la hora solo llega al minuto, en cada minuto hay cientos de transferencias empatadas, y el orden en el que vienen en el fichero no es casual: el simulador escribe el blanqueo al principio de cada minuto. En los días de diseño, la primera transferencia de cada minuto es blanqueo unas 38 veces de cada 1.000 y la segunda unas 77, cuando a partir de la sexta no llega a 1. Si una regla se fiara de ese orden estaría viendo la etiqueta sin saberlo, así que el `id` ya no lo sigue (lo explico más abajo). En las tarjetas esto no pasa: el fichero va en orden de tiempo y el fraude sale igual en cualquier posición.
+Revisándolo me encontré con otro detalle, este bastante más escondido. Como la hora solo llega al minuto, en cada minuto hay cientos de transferencias empatadas, y el orden en el que vienen en el fichero no es casual: el simulador escribe el blanqueo al principio de cada minuto. En los seis primeros días, la primera transferencia de cada minuto es blanqueo unas 38 veces de cada 1.000 y la segunda unas 77, cuando a partir de la sexta no llega a 1. Si una regla se fiara de ese orden estaría viendo la etiqueta sin saberlo, así que el `id` ya no lo sigue (lo explico más abajo). En las tarjetas esto no pasa: el fichero va en orden de tiempo y el fraude sale igual en cualquier posición.
 
 ## Privacidad
 
@@ -51,16 +51,25 @@ Todo está en scripts numerados dentro de `pasos/` y se puede repetir desde cero
 1. Primero registro cada fichero original en `registro/datos.csv` con su tamaño, sus filas y su huella SHA-256. Así cualquiera puede comprobar que tiene exactamente los mismos datos.
 2. Después los paso a Parquet y separo las etiquetas. Cada operación lleva un `id` que va por orden de tiempo y, cuando hay empate, por una huella del contenido de la fila, nunca por el orden del fichero. Comprobé que así el blanqueo sale repartido igual en cualquier posición del minuto. Los datos van a `datos/preparados/` y la etiqueta, sola, a `datos/etiquetas/`, para que nada la use por descuido. Los patrones de IBM también van con las etiquetas, porque dicen qué es blanqueo.
 3. Luego compruebo la calidad con pruebas automáticas (`pruebas/test_calidad.py`) y saco un informe con las cifras en `documentacion/calidad_datos.md`.
-4. Por último limpio y reparto por tiempo. En la ULB quito las compras repetidas mirando solo los datos, sin la etiqueta, y quedan 283.726. Hay una pareja idéntica con etiquetas distintas: me quedo con la primera sin mirar cuál es. En IBM no quito nada: las 9 transferencias repetidas son microtransferencias en bitcoin que no cambian nada, y los días de cola los marco para no usarlos. También paso todos los importes a dólares con un tipo de cambio que saco de los propios datos, con la mediana y solo de los días de diseño. Queda apuntado en `registro/tipos_de_cambio.csv`.
+4. Por último limpio y reparto por tiempo. En la ULB quito las compras repetidas mirando solo los datos, sin la etiqueta, y quedan 283.726. Hay una pareja idéntica con etiquetas distintas: me quedo con la primera sin mirar cuál es. En IBM no quito nada: las 9 transferencias repetidas son microtransferencias en bitcoin que no cambian nada, y los días de cola los marco para no usarlos. También paso todos los importes a dólares con un tipo de cambio que saco de los propios datos, con la mediana y solo de los seis primeros días de cada conjunto. En los tres conjuntos sale prácticamente el mismo (la mayor diferencia, en el bitcoin, no llega al 0,003 %), señal de que el simulador usa cambios fijos. Queda apuntado en `registro/tipos_de_cambio.csv`.
 
 El reparto queda así, siempre por orden de tiempo:
 
-| | Diseño | Ajuste | Prueba final |
-| --- | --- | --- | --- |
-| ULB | 170.235 (60 %) | 56.745 (20 %) | 56.746 (20 %) |
-| HI-Small | 3.248.921 (días 1 a 6) | 965.524 (días 7 y 8) | 862.792 (días 9 y 10) |
+| | Calentamiento | Diseño | Ajuste | Prueba final |
+| --- | --- | --- | --- | --- |
+| ULB | | 170.235 (60 %) | 56.745 (20 %) | 56.746 (20 %) |
+| HI-Small | 2.284.182 (días 1 a 4) | 964.739 (días 5 y 6) | 965.524 (días 7 y 8) | 862.792 (días 9 y 10) |
 
-Con el diseño creo las reglas y entreno el modelo, con el ajuste elijo entre opciones y la prueba final está sellada hasta que lo congele todo. La función `cargar` no la devuelve si no se le pide expresamente. Los cortes están en `registro/particiones.csv`.
+El calentamiento solo sirve de historia para las reglas, porque al principio de la simulación todas las relaciones entre cuentas son nuevas. Con el diseño creo las reglas y entreno el modelo, con el ajuste elijo entre opciones y la prueba final está sellada hasta que lo congele todo. La cola de HI-Small (1.108 transferencias sueltas a partir del día 11) no se usa.
+
+Las réplicas se reparten igual, pero sin diseño ni ajuste, porque solo sirven para repetir la prueba con las reglas ya congeladas:
+
+| | Calentamiento | Réplica (sellada) | Cola |
+| --- | --- | --- | --- |
+| LI-Small | 3.118.367 (días 1 a 4) | 3.805.459 (días 5 a 10) | 223 |
+| HI-Medium | 9.146.808 (días 1 a 4) | 22.744.443 (días 5 a 16) | 6.987 |
+
+La función `cargar` no entrega ni la prueba final ni las réplicas si no se le pide expresamente. Los cortes están en `registro/particiones.csv`.
 
 ## Las etiquetas, bajo llave
 

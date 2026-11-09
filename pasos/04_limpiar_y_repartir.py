@@ -1,7 +1,8 @@
 """Paso 4: limpiar los datos y repartirlos por tiempo.
 
-Cada fila queda marcada con su periodo: diseño, ajuste o prueba (y cola, en IBM).
-Los cortes y los tipos de cambio se apuntan en registro/.
+Cada fila queda marcada con su periodo. En la ULB: diseño, ajuste o prueba.
+En IBM: calentamiento, diseño, ajuste, prueba y cola en HI-Small, y calentamiento,
+réplica y cola en LI-Small y HI-Medium. Los cortes y los tipos de cambio se apuntan en registro/.
 
 Uso: uv run python pasos/04_limpiar_y_repartir.py
 """
@@ -14,10 +15,17 @@ RAIZ = Path(__file__).resolve().parent.parent
 PREPARADOS = RAIZ / "datos" / "preparados"
 REGISTRO = RAIZ / "registro"
 
-# HI-Small por días de septiembre de 2022. Del 11 en adelante es la cola de la simulación.
-DISENO_HASTA = "2022-09-07"
-AJUSTE_HASTA = "2022-09-09"
-PRUEBA_HASTA = "2022-09-11"
+# Cortes por días de septiembre de 2022: cada periodo llega hasta el día indicado, sin incluirlo.
+# Lo que queda después es la cola de la simulación, con muy pocas transferencias sueltas.
+CORTES = {
+    "hi_small": [("calentamiento", "2022-09-05"), ("diseño", "2022-09-07"),
+                 ("ajuste", "2022-09-09"), ("prueba", "2022-09-11")],
+    "li_small": [("calentamiento", "2022-09-05"), ("réplica", "2022-09-11")],
+    "hi_medium": [("calentamiento", "2022-09-05"), ("réplica", "2022-09-17")],
+}
+
+# El tipo de cambio sale de los seis primeros días de cada conjunto, sin mirar etiquetas
+CAMBIO_HASTA = "2022-09-07"
 
 
 def limpiar_ulb(con):
@@ -41,64 +49,62 @@ def limpiar_ulb(con):
     print(f"ulb: {quitadas:,} compras repetidas quitadas")
 
 
-def tipos_de_cambio(con):
+def tipos_de_cambio(con, conjunto):
     # Cuando se paga en una moneda y se cobra en dólares, lo cobrado entre lo pagado es el cambio.
-    # Usamos la mediana y solo los días de diseño.
+    # Usamos la mediana.
     con.execute(f"""
-        CREATE TABLE cambios AS
-        SELECT moneda_pago AS moneda,
-               median(importe_recibido / importe_pagado) AS dolares_por_unidad,
-               count(*) AS casos
-        FROM '{PREPARADOS / "hi_small.parquet"}'
-        WHERE moneda_recibida = 'US Dollar' AND fecha_hora < TIMESTAMP '{DISENO_HASTA}'
+        INSERT INTO cambios
+        SELECT '{conjunto}', moneda_pago, median(importe_recibido / importe_pagado), count(*)
+        FROM '{PREPARADOS / f"{conjunto}.parquet"}'
+        WHERE moneda_recibida = 'US Dollar' AND fecha_hora < TIMESTAMP '{CAMBIO_HASTA}'
         GROUP BY moneda_pago
-        ORDER BY moneda_pago
     """)
-    con.execute(f"COPY cambios TO '{REGISTRO / 'tipos_de_cambio.csv'}' (HEADER)")
 
 
-def limpiar_hi_small(con):
-    # Aquí no se quita nada: las 9 repetidas son microtransferencias en bitcoin que dejamos tal cual
+def limpiar_ibm(con, conjunto):
+    # Aquí no se quita nada: las transferencias repetidas son microtransferencias en bitcoin
+    periodos = " ".join(f"WHEN fecha_hora < TIMESTAMP '{hasta}' THEN '{periodo}'" for periodo, hasta in CORTES[conjunto])
     con.execute(f"""
         COPY (
             SELECT t.*,
                    t.importe_pagado * c.dolares_por_unidad AS importe_usd,
-                   CASE WHEN fecha_hora < TIMESTAMP '{DISENO_HASTA}' THEN 'diseño'
-                        WHEN fecha_hora < TIMESTAMP '{AJUSTE_HASTA}' THEN 'ajuste'
-                        WHEN fecha_hora < TIMESTAMP '{PRUEBA_HASTA}' THEN 'prueba'
-                        ELSE 'cola' END AS periodo
-            FROM '{PREPARADOS / "hi_small.parquet"}' t
-            JOIN cambios c ON c.moneda = t.moneda_pago
+                   CASE {periodos} ELSE 'cola' END AS periodo
+            FROM '{PREPARADOS / f"{conjunto}.parquet"}' t
+            JOIN cambios c ON c.conjunto = '{conjunto}' AND c.moneda = t.moneda_pago
             ORDER BY t.id
-        ) TO '{PREPARADOS / "hi_small_limpio.parquet"}' (FORMAT parquet)
+        ) TO '{PREPARADOS / f"{conjunto}_limpio.parquet"}' (FORMAT parquet)
     """)
 
 
-def apuntar_particiones(con):
-    con.execute(f"""
-        COPY (
-            SELECT 'ulb' AS conjunto, periodo, CAST(min(Time) AS VARCHAR) AS desde,
-                   CAST(max(Time) AS VARCHAR) AS hasta, count(*) AS filas
-            FROM '{PREPARADOS / "ulb_limpio.parquet"}' GROUP BY periodo
-            UNION ALL
-            SELECT 'hi_small', periodo, CAST(min(fecha_hora) AS VARCHAR),
-                   CAST(max(fecha_hora) AS VARCHAR), count(*)
-            FROM '{PREPARADOS / "hi_small_limpio.parquet"}' GROUP BY periodo
-            ORDER BY conjunto, desde
-        ) TO '{REGISTRO / 'particiones.csv'}' (HEADER)
-    """)
+def apuntar_particiones(con, conjuntos):
+    partes = [f"""
+        SELECT 'ulb' AS conjunto, periodo, CAST(min(Time) AS VARCHAR) AS desde,
+               CAST(max(Time) AS VARCHAR) AS hasta, count(*) AS filas
+        FROM '{PREPARADOS / "ulb_limpio.parquet"}' GROUP BY periodo"""]
+    partes += [f"""
+        SELECT '{c}', periodo, CAST(min(fecha_hora) AS VARCHAR), CAST(max(fecha_hora) AS VARCHAR), count(*)
+        FROM '{PREPARADOS / f"{c}_limpio.parquet"}' GROUP BY periodo""" for c in conjuntos]
+    con.execute(f"COPY ({' UNION ALL '.join(partes)} ORDER BY conjunto, desde) TO '{REGISTRO / 'particiones.csv'}' (HEADER)")
     for conjunto, periodo, desde, hasta, filas in con.execute(
             f"SELECT * FROM read_csv('{REGISTRO / 'particiones.csv'}')").fetchall():
-        print(f"{conjunto:9} {periodo:7} {filas:>10,} filas   de {desde} a {hasta}")
+        print(f"{conjunto:9} {periodo:13} {filas:>11,} filas   de {desde} a {hasta}")
 
 
 def main():
+    # LI-Small y HI-Medium solo si ya se han pasado a Parquet (paso 2 con --todos)
+    conjuntos = [c for c in CORTES if (PREPARADOS / f"{c}.parquet").exists()]
+
     con = duckdb.connect()
     con.execute(f"SET temp_directory = '{PREPARADOS / '.temporal'}'")  # por si falta memoria
     limpiar_ulb(con)
-    tipos_de_cambio(con)
-    limpiar_hi_small(con)
-    apuntar_particiones(con)
+
+    con.execute("CREATE TABLE cambios (conjunto VARCHAR, moneda VARCHAR, dolares_por_unidad DOUBLE, casos BIGINT)")
+    for conjunto in conjuntos:
+        tipos_de_cambio(con, conjunto)
+        limpiar_ibm(con, conjunto)
+    con.execute(f"COPY (SELECT * FROM cambios ORDER BY conjunto, moneda) TO '{REGISTRO / 'tipos_de_cambio.csv'}' (HEADER)")
+
+    apuntar_particiones(con, conjuntos)
     con.close()
 
 

@@ -1,7 +1,7 @@
 """La puerta de entrada a los datos limpios.
 
-Todo el proyecto pide aquí los datos. La prueba final está sellada:
-solo se entrega con abrir_prueba=True, y eso no se hace hasta la congelación.
+Todo el proyecto pide aquí los datos. La prueba final y las réplicas están selladas:
+solo se entregan con abrir_prueba=True, y eso no se hace hasta la congelación.
 """
 
 from pathlib import Path
@@ -10,7 +10,8 @@ import duckdb
 
 RAIZ = Path(__file__).resolve().parents[3]
 PREPARADOS = RAIZ / "datos" / "preparados"
-PERIODOS = {"diseño", "ajuste", "prueba", "cola"}
+PERIODOS = {"calentamiento", "diseño", "ajuste", "prueba", "réplica", "cola"}
+SELLADOS = {"prueba", "réplica"}
 
 
 def comprobar_periodos(periodos, abrir_prueba=False):
@@ -21,8 +22,9 @@ def comprobar_periodos(periodos, abrir_prueba=False):
     desconocidos = set(periodos) - PERIODOS
     if desconocidos:
         raise ValueError(f"periodos desconocidos: {desconocidos}")
-    if "prueba" in periodos and not abrir_prueba:
-        raise PermissionError("La prueba final está sellada hasta la congelación")
+    sellados = set(periodos) & SELLADOS
+    if sellados and not abrir_prueba:
+        raise PermissionError(f"{', '.join(sorted(sellados))}: sellado hasta la congelación")
     return list(periodos)
 
 
