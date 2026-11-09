@@ -1,10 +1,15 @@
 """Paso 1: registrar los datos originales con su huella.
 
+Si el registro ya existe, no lo reescribe: comprueba que los ficheros son los mismos y, si alguno
+ha cambiado, falta o sobra, avisa y se para. Con --nuevo lo reescribe a propósito.
+
 Uso: uv run python pasos/01_registrar_datos.py
+     uv run python pasos/01_registrar_datos.py --nuevo   (reescribir el registro)
 """
 
 import csv
 import hashlib
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -34,10 +39,9 @@ def huella_y_lineas(ruta):
     return huella.hexdigest(), lineas
 
 
-def main():
-    hoy = date.today().isoformat()
+def leer():
+    """Huella y tamaño de cada fichero original."""
     registro = []
-
     for ruta in sorted(ORIGINALES.rglob("*")):
         if not ruta.is_file() or ruta.name.startswith("."):
             continue
@@ -52,15 +56,40 @@ def main():
             "sha256": huella,
             "origen": origen,
             "version": version,
-            "fecha_registro": hoy,
         })
         print(f"{ruta.name:24} {filas:>12,} filas   {huella[:16]}...")
+    return registro
 
+
+def diferencias(guardado, actual):
+    """Lo que no cuadra entre el registro guardado y los ficheros de ahora."""
+    antes = {(f["conjunto"], f["fichero"]): f["sha256"] for f in guardado}
+    ahora = {(f["conjunto"], f["fichero"]): f["sha256"] for f in actual}
+    avisos = [f"{c}/{f}: falta" for c, f in antes.keys() - ahora.keys()]
+    avisos += [f"{c}/{f}: no está en el registro" for c, f in ahora.keys() - antes.keys()]
+    avisos += [f"{c}/{f}: la huella ha cambiado" for (c, f) in antes.keys() & ahora.keys() if antes[c, f] != ahora[c, f]]
+    return sorted(avisos)
+
+
+def main(argumentos=None):
+    argumentos = sys.argv[1:] if argumentos is None else argumentos
+    actual = leer()
+
+    if SALIDA.exists() and "--nuevo" not in argumentos:
+        with open(SALIDA, encoding="utf-8") as f:
+            avisos = diferencias(list(csv.DictReader(f)), actual)
+        if avisos:
+            print("\nLos datos no son los del registro:\n  " + "\n  ".join(avisos))
+            sys.exit("No toco el registro. Si el cambio es a propósito, usa --nuevo.")
+        print(f"\nLos datos son los mismos que en registro/datos.csv ({len(actual)} ficheros)")
+        return
+
+    hoy = date.today().isoformat()
     with open(SALIDA, "w", newline="", encoding="utf-8") as f:
-        escritor = csv.DictWriter(f, fieldnames=list(registro[0]))
+        escritor = csv.DictWriter(f, fieldnames=[*actual[0], "fecha_registro"])
         escritor.writeheader()
-        escritor.writerows(registro)
-    print(f"\n{len(registro)} ficheros registrados en registro/datos.csv")
+        escritor.writerows({**fila, "fecha_registro": hoy} for fila in actual)
+    print(f"\n{len(actual)} ficheros registrados en registro/datos.csv")
 
 
 if __name__ == "__main__":
