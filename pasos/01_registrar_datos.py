@@ -17,7 +17,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 ORIGINALES = RAIZ / "datos" / "originales"
 SALIDA = RAIZ / "registro" / "datos.csv"
 
-# Los dos conjuntos los sacamos de Kaggle
+# Los dos conjuntos vienen de Kaggle
 ORIGEN = {
     "ulb": ("kaggle.com/datasets/mlg-ulb/creditcardfraud", "3"),
     "ibm_aml": ("kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml", "8"),
@@ -25,7 +25,7 @@ ORIGEN = {
 
 
 def huella_y_lineas(ruta):
-    # Leemos el fichero a trozos de 1 MB, calculando su huella y contando las líneas a la vez
+    # Se lee a trozos de 1 MB, calculando la huella y contando las líneas a la vez
     huella = hashlib.sha256()
     lineas = 0
     ultimo = b""

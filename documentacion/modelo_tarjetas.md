@@ -2,7 +2,7 @@
 
 ## Qué es
 
-Es la parte del proyecto que aprende de ejemplos. A cada compra le da una puntuación de sospecha entre 0 y 1. No decide si es fraude: ordena las compras para que un analista empiece por las más sospechosas. Con SHAP, cada puntuación se puede repartir entre las variables, así que se puede explicar por qué una compra sale arriba.
+Es la parte del proyecto que aprende de ejemplos. A cada compra le da una puntuación de sospecha entre 0 y 1. No decide si es fraude: ordena las compras para que un analista empiece por las más sospechosas. Con SHAP, cada puntuación se reparte entre las variables, así que se puede explicar por qué una compra sale arriba.
 
 Las reglas del juego (qué candidatos, cómo elegir y cómo medir) las dejé escritas y subidas antes de entrenar nada en serio. Después elegí, congelé la elección y solo entonces abrí la prueba final, una sola vez.
 
@@ -16,7 +16,7 @@ Uso los datos limpios de la ULB con el reparto por tiempo que expliqué en "dato
 | Ajuste | 56.745 | 57 (1 de cada 1.000) |
 | Prueba final | 56.746 | 74 (1 de cada 1.000) |
 
-En ajuste y prueba hay la mitad de fraude que en diseño, porque el diseño incluye dos madrugadas y el resto cae en la tarde del segundo día. Por eso cada resultado se compara con su suelo y no con el de otro periodo. Y con solo 57 fraudes en ajuste, la lista de candidatos tenía que ser corta: elegir entre muchas opciones con tan pocos casos es elegir ruido.
+En ajuste y prueba hay la mitad de fraude que en diseño, seguramente porque el diseño incluye dos madrugadas y el resto cae en la tarde del segundo día. Por eso cada resultado se compara con su suelo y no con el de otro periodo. Y con solo 57 fraudes en ajuste, la lista de candidatos tenía que ser corta: elegir entre muchas opciones con tan pocos casos es elegir ruido.
 
 El modelo ve las 28 componentes ("V1" a "V28") y el importe. No ve el "id", ni el periodo, ni "Time": son segundos desde la primera compra, así que en la prueba tendría valores nunca vistos, y la hora del día, con solo dos días, se mezcla con el día. Quiero que mire cómo es la compra, no cuándo se hizo.
 
@@ -34,7 +34,7 @@ Cada XGBoost se entrena con cinco semillas y se promedia, para no depender de la
 
 ## Cómo elegí
 
-Mido con la PR-AUC, que resume cuánta precisión mantiene la lista a medida que va encontrando fraudes. La exactitud no sirve (decir siempre "no es fraude" acierta el 99,9 %) y la ROC-AUC sale casi perfecta en todos, así que esa la apunto solo como referencia.
+Mido con la PR-AUC, que resume cuánta precisión mantiene la lista a medida que va encontrando fraudes. La exactitud no sirve, porque decir siempre "no es fraude" acierta más del 99,8 %. Y la ROC-AUC sale casi perfecta en todos, así que la apunto solo como referencia.
 
 La regla era: gana la PR-AUC más alta en ajuste, salvo que uno más sencillo no sea claramente peor. "Claramente peor" quiere decir que, comparándolos sobre los mismos 1.000 remuestreos, el intervalo del 95 % de la diferencia no toca el cero. El orden de sencillez es logística, XGBoost de profundidad 3 y XGBoost de profundidad 6.
 
@@ -44,7 +44,7 @@ Lo que salió en ajuste (todo en "experimentos/tarjetas/ajuste.csv"):
 - La mejor logística se quedó en 0,75. Le saca 0,04 y el intervalo va de 0,01 a 0,07, así que sí es claramente peor.
 - XGBoost de profundidad 3 sin peso extra sacó 0,78. Le saca solo 0,01 y el intervalo va de −0,005 a 0,03, así que no es claramente peor. **Este es el elegido.**
 
-Otras cosas que vi: todos sacan entre 0,97 y 0,98 de ROC-AUC, lo que confirma que esa métrica aquí no distingue nada; compensar el desequilibrio ayuda mucho a la logística pero casi nada a XGBoost; y la semilla mueve XGBoost hasta dos centésimas, casi lo mismo que separa a unas versiones de otras, así que promediar y preferir lo sencillo era lo prudente.
+Vi tres cosas más. Todos, salvo el suelo, sacan entre 0,97 y 0,98 de ROC-AUC, lo que confirma que aquí esa métrica no distingue nada. Compensar el desequilibrio ayuda mucho a la logística y casi nada a XGBoost. Y la semilla mueve XGBoost hasta dos centésimas, casi lo mismo que separa a unas versiones de otras, así que promediar y preferir lo sencillo era lo prudente.
 
 La elección quedó congelada en la etiqueta de git "tarjetas-v1".
 

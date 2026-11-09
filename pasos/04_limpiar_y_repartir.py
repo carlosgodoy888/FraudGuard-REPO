@@ -31,7 +31,7 @@ CAMBIO_HASTA = "2022-09-07"
 def limpiar_ulb(con):
     ulb = PREPARADOS / "ulb.parquet"
 
-    # Quitamos las compras repetidas mirando solo los datos, no la etiqueta. Se queda la de menor id.
+    # Las compras repetidas se quitan mirando solo los datos, no la etiqueta; se queda la de menor id.
     con.execute(f"CREATE TABLE ulb AS SELECT min(id) AS id, * EXCLUDE (id) FROM '{ulb}' GROUP BY ALL")
 
     # 60 % para diseño, 20 % para ajuste y 20 % para prueba, siempre por orden de tiempo
@@ -51,7 +51,7 @@ def limpiar_ulb(con):
 
 def tipos_de_cambio(con, conjunto):
     # Cuando se paga en una moneda y se cobra en dólares, lo cobrado entre lo pagado es el cambio.
-    # Usamos la mediana.
+    # Se usa la mediana.
     con.execute(f"""
         INSERT INTO cambios
         SELECT '{conjunto}', moneda_pago, median(importe_recibido / importe_pagado), count(*)

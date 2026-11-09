@@ -122,6 +122,18 @@ CASOS = [
      [(h, "B", f"D{h}", 500, USD, USD) for h in range(1, 6)],
      [(h, "B", f"D{h}", 500, USD, USD) for h in range(1, 4)]
      + [(59 + h, "B", f"D{h}", 500, USD, USD) for h in range(1, 6)]),     # 3 de los 5 ya eran destinos
+    ("R09", {"horas": 72, "minimo": 3},
+     [(1, "A", f"B{i}", 1000, USD, USD) for i in range(3)] + [(2 + i, f"B{i}", "C", 950, USD, USD) for i in range(3)],
+     [(1, "A", f"B{i}", 1000, USD, USD) for i in range(2)] + [(2 + i, f"B{i}", "C", 950, USD, USD) for i in range(2)]),
+    ("R10", {"horas": 24, "minimo": 3},
+     [(1, f"O{i}", "B", 1000, USD, USD) for i in range(3)] + [(2 + i, "B", f"D{i}", 950, USD, USD) for i in range(3)],
+     [(1, f"O{i}", "B", 1000, USD, USD) for i in range(3)] + [(2 + i, "B", f"D{i}", 950, USD, USD) for i in range(2)]),
+    ("R11", {"horas": 6, "tolerancia": 0.1},
+     [(1, "A", "B", 1000, USD, USD), (2, "B", "C", 950, USD, USD), (3, "C", "D", 920, USD, USD)],
+     [(1, "A", "B", 1000, USD, USD), (2, "B", "C", 950, USD, USD), (10, "C", "D", 920, USD, USD)]),  # tarda demasiado
+    ("R12", {"horas": 24, "veces": 3},
+     [(1, "A", "B", 9000, USD, USD), (2, "A", "B", 9100, USD, USD), (3, "A", "B", 9200, USD, USD)],
+     [(1, "A", "B", 9000, USD, USD), (2, "A", "B", 12000, USD, USD), (3, "A", "B", 9200, USD, USD)]),  # una pasa de 10.000 $
 ]
 
 

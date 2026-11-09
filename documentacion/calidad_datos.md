@@ -1,6 +1,6 @@
 # Calidad de los datos
 
-Generado por "pasos/03_informe_calidad.py" el 08/11/2026. No se edita a mano: si cambian los datos, se vuelve a generar.
+Generado por "pasos/03_informe_calidad.py" el 09/11/2026. No se edita a mano: si cambian los datos, se vuelve a generar.
 
 ## ULB: compras con tarjeta
 
@@ -86,3 +86,156 @@ Una cuenta se identifica por la pareja banco y número: hay números que se repi
 | Mexican Peso | 110.159 |
 | Saudi Riyal | 89.014 |
 | Brazil Real | 70.703 |
+
+## LI-Small: transferencias de IBM AMLworld
+
+| Qué | Valor |
+| --- | --- |
+| Transferencias | 6.924.049 |
+| Desde | 01/09/2022 00:00 |
+| Hasta | 17/09/2022 15:28 |
+| Importe pagado mínimo y máximo | 0,000001 y 3.644.853.662.747 |
+| Filas repetidas exactas | 8 |
+| De una cuenta a sí misma | 804.477, de ellas 650.458 marcadas como Reinvestment |
+| Con cambio de moneda | 98.876 |
+| Cuentas en el fichero de cuentas | 712.688 |
+| Números de cuenta repetidos en bancos distintos | 4 |
+| Valores vacíos | ninguno (comprobado en las pruebas) |
+
+Una cuenta se identifica por la pareja banco y número: hay números que se repiten en bancos distintos.
+
+### Transferencias por día
+
+| Día | Transferencias |
+| --- | --- |
+| 01/09/2022 | 1.524.807 |
+| 02/09/2022 | 1.027.758 |
+| 03/09/2022 | 283.326 |
+| 04/09/2022 | 282.476 |
+| 05/09/2022 | 657.397 |
+| 06/09/2022 | 657.170 |
+| 07/09/2022 | 658.504 |
+| 08/09/2022 | 657.938 |
+| 09/09/2022 | 891.573 |
+| 10/09/2022 | 282.877 |
+| 11/09/2022 | 77 |
+| 12/09/2022 | 48 |
+| 13/09/2022 | 48 |
+| 14/09/2022 | 31 |
+| 15/09/2022 | 9 |
+| 16/09/2022 | 7 |
+| 17/09/2022 | 3 |
+
+### Formato de pago
+
+| Formato | Transferencias | % |
+| --- | --- | --- |
+| Cheque | 2.503.158 | 36,2 |
+| Credit Card | 1.780.389 | 25,7 |
+| ACH | 796.581 | 11,5 |
+| Cash | 655.688 | 9,5 |
+| Reinvestment | 650.458 | 9,4 |
+| Bitcoin | 309.208 | 4,5 |
+| Wire | 228.567 | 3,3 |
+
+### Moneda en la que se paga
+
+| Moneda | Transferencias |
+| --- | --- |
+| US Dollar | 2.553.887 |
+| Euro | 1.595.859 |
+| Yuan | 483.603 |
+| Rupee | 340.641 |
+| Bitcoin | 309.240 |
+| Saudi Riyal | 257.948 |
+| Australian Dollar | 211.155 |
+| Yen | 210.125 |
+| Brazil Real | 199.840 |
+| Canadian Dollar | 176.069 |
+| Shekel | 174.530 |
+| Swiss Franc | 138.251 |
+| UK Pound | 99.668 |
+| Ruble | 88.492 |
+| Mexican Peso | 84.741 |
+
+## HI-Medium: transferencias de IBM AMLworld
+
+| Qué | Valor |
+| --- | --- |
+| Transferencias | 31.898.238 |
+| Desde | 01/09/2022 00:00 |
+| Hasta | 28/09/2022 15:58 |
+| Importe pagado mínimo y máximo | 0,000001 y 8.158.609.321.728 |
+| Filas repetidas exactas | 20 |
+| De una cuenta a sí misma | 2.561.860, de ellas 1.945.611 marcadas como Reinvestment |
+| Con cambio de moneda | 485.144 |
+| Cuentas en el fichero de cuentas | 2.087.786 |
+| Números de cuenta repetidos en bancos distintos | 24 |
+| Valores vacíos | ninguno (comprobado en las pruebas) |
+
+Una cuenta se identifica por la pareja banco y número: hay números que se repiten en bancos distintos.
+
+### Transferencias por día
+
+| Día | Transferencias |
+| --- | --- |
+| 01/09/2022 | 4.465.985 |
+| 02/09/2022 | 3.021.258 |
+| 03/09/2022 | 828.958 |
+| 04/09/2022 | 830.607 |
+| 05/09/2022 | 1.928.599 |
+| 06/09/2022 | 1.929.090 |
+| 07/09/2022 | 1.931.015 |
+| 08/09/2022 | 1.930.610 |
+| 09/09/2022 | 2.621.004 |
+| 10/09/2022 | 831.874 |
+| 11/09/2022 | 830.143 |
+| 12/09/2022 | 1.930.240 |
+| 13/09/2022 | 1.928.626 |
+| 14/09/2022 | 1.930.957 |
+| 15/09/2022 | 1.930.419 |
+| 16/09/2022 | 3.021.866 |
+| 17/09/2022 | 2.020 |
+| 18/09/2022 | 1.591 |
+| 19/09/2022 | 1.195 |
+| 20/09/2022 | 855 |
+| 21/09/2022 | 586 |
+| 22/09/2022 | 309 |
+| 23/09/2022 | 134 |
+| 24/09/2022 | 104 |
+| 25/09/2022 | 102 |
+| 26/09/2022 | 59 |
+| 27/09/2022 | 25 |
+| 28/09/2022 | 7 |
+
+### Formato de pago
+
+| Formato | Transferencias | % |
+| --- | --- | --- |
+| Cheque | 12.280.058 | 38,5 |
+| Credit Card | 8.777.816 | 27,5 |
+| ACH | 3.868.410 | 12,1 |
+| Cash | 3.217.531 | 10,1 |
+| Reinvestment | 1.945.611 | 6,1 |
+| Wire | 1.119.774 | 3,5 |
+| Bitcoin | 689.038 | 2,2 |
+
+### Moneda en la que se paga
+
+| Moneda | Transferencias |
+| --- | --- |
+| US Dollar | 11.688.249 |
+| Euro | 7.315.958 |
+| Yuan | 2.330.638 |
+| Shekel | 1.408.707 |
+| Canadian Dollar | 1.078.358 |
+| UK Pound | 1.018.575 |
+| Ruble | 975.525 |
+| Australian Dollar | 918.569 |
+| Yen | 856.132 |
+| Swiss Franc | 844.623 |
+| Mexican Peso | 841.257 |
+| Rupee | 738.718 |
+| Bitcoin | 688.914 |
+| Brazil Real | 629.510 |
+| Saudi Riyal | 564.505 |

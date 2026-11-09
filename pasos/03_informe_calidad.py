@@ -1,7 +1,7 @@
 """Paso 3: informe de calidad de los datos preparados.
 
-Aquí no se comprueba nada (eso lo hacen las pruebas): solo contamos y lo dejamos
-escrito en documentacion/calidad_datos.md. No se miran las etiquetas.
+Aquí no se comprueba nada, eso lo hacen las pruebas: solo se cuenta y se deja escrito en
+documentacion/calidad_datos.md. No se miran las etiquetas.
 
 Uso: uv run python pasos/03_informe_calidad.py
 """

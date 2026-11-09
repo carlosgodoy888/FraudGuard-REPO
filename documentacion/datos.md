@@ -48,7 +48,7 @@ Ninguno de los dos conjuntos tiene datos personales. Las compras de la ULB ya vi
 
 Todo está en scripts numerados dentro de "pasos/" y se puede repetir desde cero.
 
-1. Primero registro cada fichero original en "registro/datos.csv" con su tamaño, sus filas y su huella SHA-256. Así cualquiera puede comprobar que tiene exactamente los mismos datos.
+1. Primero registro cada fichero original en "registro/datos.csv" con su tamaño, sus filas y su huella SHA-256. Así cualquiera puede comprobar que tiene exactamente los mismos datos. Si el registro ya existe, el paso 1 no lo reescribe: vuelve a calcular las huellas y avisa si algún fichero ha cambiado, falta o sobra.
 2. Después los paso a Parquet y separo las etiquetas. Cada operación lleva un "id" que va por orden de tiempo y, cuando hay empate, por una huella del contenido de la fila, nunca por el orden del fichero. Comprobé que así el blanqueo sale repartido igual en cualquier posición del minuto. Los datos van a "datos/preparados/" y la etiqueta, sola, a "datos/etiquetas/", para que nada la use por descuido. Los patrones de IBM también van con las etiquetas, porque dicen qué es blanqueo.
 3. Luego compruebo la calidad con pruebas automáticas ("pruebas/test_calidad.py") y saco un informe con las cifras en "documentacion/calidad_datos.md".
 4. Por último limpio y reparto por tiempo. En la ULB quito las compras repetidas mirando solo los datos, sin la etiqueta, y quedan 283.726. Hay una pareja idéntica con etiquetas distintas: me quedo con la primera sin mirar cuál es. En IBM no quito nada: las 9 transferencias repetidas son microtransferencias en bitcoin que no cambian nada, y los días de cola los marco para no usarlos. También paso todos los importes a dólares con un tipo de cambio que saco de los propios datos, con la mediana y solo de los seis primeros días de cada conjunto. En los tres conjuntos sale prácticamente el mismo (la mayor diferencia, en el bitcoin, no llega al 0,003 %), señal de que el simulador usa cambios fijos. Queda apuntado en "registro/tipos_de_cambio.csv".
@@ -75,11 +75,11 @@ La función "cargar" no entrega ni la prueba final ni las réplicas si no se le 
 
 Lo que más puede estropear el trabajo es que una regla acierte porque, de alguna manera, ha visto la etiqueta. Para que no pase, las etiquetas solo se pueden pedir a través de "src/fraudguard/etiquetas/", y ningún otro módulo del código puede usarlo, ni directamente ni a través de otro: solo los pasos, y diciendo para qué. Esto lo vigila import-linter ("uv run lint-imports") y lo repiten las pruebas de "pruebas/test_candado.py", que además comprueban que ningún otro fichero nombra la carpeta de etiquetas, que los datos preparados no llevan ninguna columna de etiqueta y que el "id" no arrastra el orden del fichero.
 
-Cada vez que se piden etiquetas hay que decir para qué, y queda apuntado en "registro/accesos_etiquetas.csv". La prueba final sigue sellada igual que en los datos. Cuando haga la primera regla le añadiré otra prueba: tiene que dar exactamente lo mismo aunque se barajen las etiquetas, se cambien los "id" o falte la carpeta de etiquetas.
+Cada vez que se piden etiquetas hay que decir para qué, y queda apuntado en "registro/accesos_etiquetas.csv". La prueba final sigue sellada igual que en los datos. Y cada regla tiene sus propias pruebas en "pruebas/test_reglas.py": tiene que dar exactamente las mismas alertas aunque se cambien los "id", se desordene el fichero o falte la carpeta de etiquetas.
 
 ## Herramientas
 
-Trabajo con Python 3.12 y uv, que me deja el entorno ("entornoFDTFG") con las versiones exactas de cada librería. Para leer y preparar los datos uso DuckDB, que va por trozos sin cargarlo todo en memoria, y lo guardo en Parquet. Para las tablas uso pandas, para las pruebas pytest, import-linter para vigilar que las reglas no vean las etiquetas, y Git con GitHub para las versiones. Para el modelo de tarjetas uso scikit-learn, XGBoost y SHAP, y matplotlib para las gráficas.
+Trabajo con Python 3.12 y uv, que me deja el entorno ("entornoFDTFG") con las versiones exactas de cada librería. Para leer y preparar los datos uso DuckDB, que va por trozos sin cargarlo todo en memoria, y lo guardo en Parquet. Para las tablas uso pandas, para las pruebas pytest, import-linter para vigilar que las reglas no vean las etiquetas, y Git con GitHub para las versiones. Para el modelo de tarjetas uso scikit-learn, XGBoost y SHAP, matplotlib para las gráficas y scipy para comparar las reglas con el azar.
 
 ## Dónde está cada cosa
 

@@ -80,10 +80,25 @@ BASE = """
 
 
 def dolares(columna):
+    # Para las frases: el importe en dólares con punto de miles
     return f"replace(format('{{:,.0f}}', {columna}), ',', '.')"
 
 
+def al_entrar(tabla, particion, h, desempate):
+    """Las filas de tabla que cumplen por primera vez en h horas. Si varias cumplen en el mismo
+    minuto, se queda la de más importe, para no depender del id."""
+    return f"""
+        SELECT * FROM (
+            SELECT *, max(CASE WHEN cumple THEN fecha_hora END) OVER (PARTITION BY {particion} ORDER BY fecha_hora
+                RANGE BETWEEN UNBOUNDED PRECEDING AND INTERVAL 1 MINUTE PRECEDING) AS anterior
+            FROM {tabla})
+        WHERE cumple AND (anterior IS NULL OR fecha_hora - anterior > INTERVAL {h} HOUR)
+        QUALIFY row_number() OVER (PARTITION BY {particion}, fecha_hora ORDER BY importe_usd DESC, {desempate}) = 1
+    """
+
+
 def plazo(desde, hasta):
+    # Para las frases: el tiempo entre dos momentos, en horas
     return f"replace(format('{{:.1f}} h', date_diff('minute', {desde}, {hasta}) / 60), '.', ',')"
 
 
@@ -211,14 +226,10 @@ def _abanico(p, lado, contexto=False):
                        RANGE BETWEEN INTERVAL {2 * h} HOUR PRECEDING AND INTERVAL {h} HOUR PRECEDING) AS antes
             FROM t),
         dentro AS (
-            SELECT *, ahora >= {p['minimo']} AND ahora >= 2 * antes AS abanico FROM cuentas),
+            SELECT *, ahora >= {p['minimo']} AND ahora >= 2 * antes AS cumple FROM cuentas),
         alertas AS (
             SELECT id AS disparo, fecha_hora AS momento, cuenta, ahora
-            FROM (SELECT *, max(CASE WHEN abanico THEN fecha_hora END) OVER (PARTITION BY cuenta ORDER BY fecha_hora
-                      RANGE BETWEEN UNBOUNDED PRECEDING AND INTERVAL 1 MINUTE PRECEDING) AS anterior
-                  FROM dentro)
-            WHERE abanico AND (anterior IS NULL OR fecha_hora - anterior > INTERVAL {h} HOUR)
-            QUALIFY row_number() OVER (PARTITION BY cuenta, fecha_hora ORDER BY importe_usd DESC, otra) = 1),
+            FROM ({al_entrar("dentro", "cuenta", h, "otra")})),
         habitual AS (
             SELECT a.disparo, c.moneda_recibida AS moneda
             FROM alertas a JOIN cuentas c ON c.cuenta = a.cuenta AND c.fecha_hora < a.momento - INTERVAL {h} HOUR
@@ -233,6 +244,118 @@ def _abanico(p, lado, contexto=False):
         LEFT JOIN habitual m ON m.disparo = a.disparo
         GROUP BY a.disparo, a.momento, a.cuenta, a.ahora
         {"HAVING " + " AND ".join(condiciones) if condiciones else ""}
+    """
+
+
+# ---------- R09: reparto y reunión ----------
+
+def _r09(p):
+    # A envía a varias cuentas intermedias y cada una pasa a C, dentro del plazo, un importe parecido
+    # (un 10 % arriba o abajo) al que recibió de A. Salta cuando C lo ha recibido así de un mínimo
+    # de intermedias distintas. En el simulador, entre la ida y la vuelta pasan hasta 3 días y medio.
+    h = p["horas"]
+    return f"""
+        WITH t AS ({BASE}),
+        pasos AS (
+            SELECT b.id, b.fecha_hora, b.importe_usd, a.origen AS inicio, b.origen AS intermedia,
+                   b.destino AS final, a.id AS recibido
+            FROM t a JOIN t b ON b.origen = a.destino
+            WHERE b.fecha_hora >= a.fecha_hora AND b.fecha_hora <= a.fecha_hora + INTERVAL {h} HOUR
+              AND b.importe_usd BETWEEN a.importe_usd * 0.9 AND a.importe_usd * 1.1
+              AND b.destino <> a.origen),
+        cuenta AS (
+            SELECT *, count(DISTINCT intermedia) OVER (PARTITION BY inicio, final ORDER BY fecha_hora
+                       RANGE BETWEEN INTERVAL {h} HOUR PRECEDING AND CURRENT ROW) >= {p['minimo']} AS cumple
+            FROM pasos),
+        alertas AS (SELECT * FROM ({al_entrar("cuenta", "inicio, final", h, "intermedia")}))
+        SELECT a.id AS disparo, a.fecha_hora AS momento,
+               list_sort(list_distinct([a.inicio, a.final] || list(j.intermedia))) AS cuentas,
+               list_distinct(list(j.recibido) || list(j.id)) AS justifican,
+               format('{{}} repartió entre {{}} cuentas ({{}}) que en {h} h juntaron el dinero en {{}}',
+                      a.inicio, count(DISTINCT j.intermedia),
+                      array_to_string(list_sort(list_distinct(list(j.intermedia))), ', '), a.final) AS frase
+        FROM alertas a
+        JOIN cuenta j ON j.inicio = a.inicio AND j.final = a.final
+                     AND j.fecha_hora BETWEEN a.fecha_hora - INTERVAL {h} HOUR AND a.fecha_hora
+        GROUP BY a.id, a.fecha_hora, a.inicio, a.final
+    """
+
+
+# ---------- R10: reunión y reparto ----------
+
+def _r10(p):
+    # Varias cuentas envían a B y B reparte a varias cuentas distintas, todo dentro del plazo.
+    # Salta con el envío de B que completa el mínimo por los dos lados.
+    h, m = p["horas"], p["minimo"]
+    return f"""
+        WITH t AS ({BASE}),
+        movimientos AS (
+            SELECT id, fecha_hora, importe_usd, destino AS cuenta, origen AS otra, false AS sale FROM t
+            UNION ALL
+            SELECT id, fecha_hora, importe_usd, origen, destino, true FROM t),
+        cuenta AS (
+            SELECT *, sale AND count(DISTINCT CASE WHEN NOT sale THEN otra END) OVER plazo >= {m}
+                           AND count(DISTINCT CASE WHEN sale THEN otra END) OVER plazo >= {m} AS cumple
+            FROM movimientos
+            WINDOW plazo AS (PARTITION BY cuenta ORDER BY fecha_hora
+                             RANGE BETWEEN INTERVAL {h} HOUR PRECEDING AND CURRENT ROW)),
+        alertas AS (SELECT * FROM ({al_entrar("cuenta", "cuenta", h, "otra")}))
+        SELECT a.id AS disparo, a.fecha_hora AS momento,
+               list_sort(list_distinct([a.cuenta] || list(j.otra))) AS cuentas, list(j.id) AS justifican,
+               format('{{}} recibió de {{}} cuentas ({{}}) y en {h} h repartió a {{}} cuentas ({{}})',
+                      a.cuenta,
+                      count(DISTINCT j.otra) FILTER (WHERE NOT j.sale),
+                      array_to_string(list_sort(list_distinct(list(j.otra) FILTER (WHERE NOT j.sale))), ', '),
+                      count(DISTINCT j.otra) FILTER (WHERE j.sale),
+                      array_to_string(list_sort(list_distinct(list(j.otra) FILTER (WHERE j.sale))), ', ')) AS frase
+        FROM alertas a
+        JOIN cuenta j ON j.cuenta = a.cuenta AND j.fecha_hora BETWEEN a.fecha_hora - INTERVAL {h} HOUR AND a.fecha_hora
+        GROUP BY a.id, a.fecha_hora, a.cuenta
+    """
+
+
+# ---------- R11: cadena ----------
+
+def _r11(p):
+    # A→B→C→D: cada cuenta envía, poco después de recibir, un importe parecido a una cuenta nueva
+    h, tol = p["horas"], p["tolerancia"]
+    salto = f"""
+        FROM {{anterior}} c JOIN t n ON n.origen = c.actual
+        WHERE n.fecha_hora >= c.ultima AND n.fecha_hora <= c.ultima + INTERVAL {h} HOUR
+          AND n.importe_usd BETWEEN c.importe * {1 - tol} AND c.importe * {1 + tol}
+          AND NOT list_contains(c.cuentas, n.destino)"""
+    columnas = "n.destino, n.fecha_hora, c.primero, n.importe_usd, c.ids || [n.id], c.cuentas || [n.destino]"
+    return f"""
+        WITH t AS ({BASE}),
+        c1 AS (SELECT destino AS actual, fecha_hora AS ultima, importe_usd AS primero, importe_usd AS importe,
+                      [id] AS ids, [origen, destino] AS cuentas FROM t),
+        c2(actual, ultima, primero, importe, ids, cuentas) AS (SELECT {columnas} {salto.format(anterior="c1")}),
+        c3(actual, ultima, primero, importe, ids, cuentas) AS (SELECT {columnas} {salto.format(anterior="c2")})
+        SELECT ids[-1] AS disparo, ultima AS momento, list_sort(cuentas) AS cuentas, ids AS justifican,
+               format('Cadena de 3 saltos, cada uno en menos de {h} h: {{}}, de {{}} $ a {{}} $',
+                      array_to_string(cuentas, ' → '), {dolares('primero')}, {dolares('importe')}) AS frase
+        FROM c3
+    """
+
+
+# ---------- R12: troceo ----------
+
+def _r12(p):
+    # Varias transferencias de una cuenta a la misma otra, todas justo por debajo de 10.000 $
+    h = p["horas"]
+    return f"""
+        WITH t AS ({BASE}),
+        banda AS (
+            SELECT *, count(*) OVER (PARTITION BY origen, destino ORDER BY fecha_hora
+                       RANGE BETWEEN INTERVAL {h} HOUR PRECEDING AND CURRENT ROW) >= {p['veces']} AS cumple
+            FROM t WHERE importe_usd >= 8000 AND importe_usd < 10000),
+        alertas AS (SELECT * FROM ({al_entrar("banda", "origen, destino", h, "origen")}))
+        SELECT a.id AS disparo, a.fecha_hora AS momento, [a.origen, a.destino] AS cuentas, list(j.id) AS justifican,
+               format('{{}} envió {{}} veces a {{}} entre 8.000 y 9.999 $ en {h} h', a.origen, count(*), a.destino) AS frase
+        FROM alertas a
+        JOIN banda j ON j.origen = a.origen AND j.destino = a.destino
+                    AND j.fecha_hora BETWEEN a.fecha_hora - INTERVAL {h} HOUR AND a.fecha_hora
+        GROUP BY a.id, a.fecha_hora, a.origen, a.destino
     """
 
 
@@ -282,5 +405,21 @@ REGLAS = {
         codigo="R08", nombre="Abanico de salida con contexto", patron="Fan-out", indicador="El mismo que R07",
         memoria=6, consulta=lambda p: _abanico(p, "salida", contexto=True),
         variantes=variantes(horas=[24, 72], minimo=[5, 10]), base="R07",
+    ),
+    "R09": Regla(
+        codigo="R09", nombre="Reparto y reunión", patron="Scatter-gather", indicador="Combina los dos anteriores",
+        memoria=10, consulta=_r09, variantes=variantes(horas=[72, 120], minimo=[3, 5]),
+    ),
+    "R10": Regla(
+        codigo="R10", nombre="Reunión y reparto", patron="Gather-scatter", indicador="Combina los dos anteriores",
+        memoria=3, consulta=_r10, variantes=variantes(horas=[24, 72], minimo=[3, 5]),
+    ),
+    "R11": Regla(
+        codigo="R11", nombre="Cadena", patron="Stack y random", indicador="Como R04, en cada eslabón",
+        memoria=3, consulta=_r11, variantes=variantes(horas=[6, 24], tolerancia=[0.1, 0.2]),
+    ),
+    "R12": Regla(
+        codigo="R12", nombre="Troceo", patron="Ninguno", indicador="Fraccionamiento",
+        memoria=3, consulta=_r12, variantes=variantes(horas=[24, 72], veces=[3, 5]),
     ),
 }

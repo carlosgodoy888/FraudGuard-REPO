@@ -34,6 +34,13 @@ FORMAS = {
     "paso rápido": [(0, "A", "B", 1000, "US Dollar", "US Dollar"), (60, "B", "C", 950, "US Dollar", "US Dollar")],
     "abanico de entrada": [(10 * i, f"O{i}", "B", 500, "US Dollar", "US Dollar") for i in range(6)],
     "abanico de salida": [(10 * i, "B", f"D{i}", 500, "US Dollar", "US Dollar") for i in range(6)],
+    "reparto y reunión": [(5 * i, "A", f"B{i}", 1000, "US Dollar", "US Dollar") for i in range(3)]
+                         + [(60 + 10 * i, f"B{i}", "C", 950, "US Dollar", "US Dollar") for i in range(3)],
+    "reunión y reparto": [(5 * i, f"O{i}", "B", 1000, "US Dollar", "US Dollar") for i in range(3)]
+                         + [(60 + 10 * i, "B", f"D{i}", 950, "US Dollar", "US Dollar") for i in range(3)],
+    "cadena": [(0, "A", "B", 1000, "US Dollar", "US Dollar"), (60, "B", "C", 950, "US Dollar", "US Dollar"),
+               (120, "C", "D", 920, "US Dollar", "US Dollar")],
+    "troceo": [(60 * i, "A", "B", 9000 + 100 * i, "US Dollar", "US Dollar") for i in range(3)],
 }
 
 

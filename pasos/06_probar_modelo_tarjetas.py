@@ -53,7 +53,7 @@ def con_intervalo(y, puntos, metrica):
 
 
 def en_castellano(eje_x=None):
-    # SHAP rotula en inglés: lo pasamos a castellano
+    # SHAP pone los rótulos en inglés: se pasan a castellano
     fig = plt.gcf()
     ax = fig.axes[0]
     if eje_x:

@@ -54,7 +54,7 @@ def intervalo(y, puntos, metrica, n=1000, semilla=0):
 
 
 def diferencia(y, puntos_a, puntos_b, metrica, n=1000, semilla=0):
-    """Cuánto saca a a b en la métrica, con su intervalo del 95 %.
+    """Cuánto le saca a a b en la métrica, con su intervalo del 95 %.
 
     Los dos se miden sobre los mismos remuestreos, así la comparación es justa.
     """
