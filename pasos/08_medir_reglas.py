@@ -63,24 +63,27 @@ def disenar(con, regla, blanqueo, intentos):
 
     validas = tabla[tabla["marcadas_dia_minimo"] >= MINIMO_POR_DIA]
     if validas.empty:
-        print(f"Ninguna variante marca al menos {MINIMO_POR_DIA} transferencias cada día: no se elige ninguna")
-        return tabla
-    elegida = validas.loc[validas["lift"].idxmax()]
+        # No hay bastante para medirla: se apunta como descartada y no pasa a ajuste
+        elegida, estado = tabla.loc[tabla["marcadas"].idxmax()], "descartada en diseño"
+        motivo = f"ninguna variante marca {MINIMO_POR_DIA} transferencias cada día (variantes probadas: {len(tabla)})"
+    else:
+        elegida, estado = validas.loc[validas["lift"].idxmax()], "elegida en diseño"
+        motivo = f"la de más lift en diseño (variantes probadas: {len(tabla)})"
 
-    # Las versiones que aún no se han medido en ajuste se sustituyen; las medidas se quedan para siempre
+    # Lo que aún no se ha medido en ajuste se sustituye; lo medido se queda para siempre
     registro = leer_registro()
-    medidas = registro[(registro["codigo"] == regla.codigo) & (registro["estado"] != "elegida en diseño")]
-    registro = registro[(registro["codigo"] != regla.codigo) | (registro["estado"] != "elegida en diseño")]
+    sin_medir = registro["estado"].isin(["elegida en diseño", "descartada en diseño"])
+    medidas = registro[(registro["codigo"] == regla.codigo) & ~sin_medir]
+    registro = registro[(registro["codigo"] != regla.codigo) | ~sin_medir]
     version = int(medidas["version"].max()) + 1 if len(medidas) else 1
     nueva = {
         "codigo": regla.codigo, "version": version, "nombre": regla.nombre,
         "patron_simulador": regla.patron, "indicador_catalogo": regla.indicador,
         "parametros": elegida["parametros"], "memoria_dias": regla.memoria,
-        "fecha_alta": date.today().isoformat(), "estado": "elegida en diseño",
-        "motivo": f"la de más lift en diseño (variantes probadas: {len(tabla)})",
+        "fecha_alta": date.today().isoformat(), "estado": estado, "motivo": motivo,
     }
     pd.concat([registro, pd.DataFrame([nueva])]).sort_values(["codigo", "version"]).to_csv(REGISTRO, index=False)
-    print(f"Elegida: {elegida['parametros']} (versión {version})")
+    print(f"{estado.capitalize()}: {elegida['parametros']} (versión {version}). {motivo.capitalize()}")
     return tabla.assign(elegida=tabla.index == elegida.name)
 
 

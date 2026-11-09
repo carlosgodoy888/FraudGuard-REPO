@@ -12,7 +12,7 @@ import pytest
 import fraudguard.carga as carga
 import fraudguard.etiquetas as puerta
 from fraudguard.reglas import COLUMNAS, REGLAS, alertas, marcadas
-from inventados import inventar
+from inventados import inventar, sembrar
 
 
 def vista(con, datos):
@@ -44,7 +44,7 @@ def comparable(tabla, traducir=None):
 
 @pytest.fixture(scope="module")
 def datos():
-    return inventar()
+    return sembrar(inventar())
 
 
 @pytest.mark.parametrize("codigo", REGLAS)
@@ -82,6 +82,39 @@ def test_no_necesita_las_etiquetas(datos, codigo, tmp_path, monkeypatch):
     antes = ejecutar(datos, codigo, parametros)
     monkeypatch.setattr(puerta, "ETIQUETAS", tmp_path / "no_existe")
     assert comparable(ejecutar(datos, codigo, parametros)) == comparable(antes)
+
+
+def caso(filas):
+    """Transferencias hechas a mano el día 6: (hora, origen, destino, importe, moneda pagada, recibida)."""
+    return pd.DataFrame([{
+        "id": i + 1, "fecha_hora": pd.Timestamp("2022-09-06") + pd.Timedelta(hours=hora),
+        "banco_origen": "010", "cuenta_origen": origen, "banco_destino": "010", "cuenta_destino": destino,
+        "formato_pago": "Wire", "importe_usd": float(importe), "moneda_pago": pago, "moneda_recibida": recibida,
+    } for i, (hora, origen, destino, importe, pago, recibida) in enumerate(filas)])
+
+
+USD, EUR = "US Dollar", "Euro"
+CASOS = [
+    # regla, parámetros, lo que tiene que saltar y lo que, casi igual, no
+    ("R01", {"horas": 24, "tolerancia": 0.1},
+     [(1, "A", "B", 1000, USD, USD), (11, "B", "A", 950, USD, USD)],
+     [(1, "A", "B", 1000, USD, USD), (30, "B", "A", 950, USD, USD)]),        # vuelve fuera de plazo
+    ("R02", {"saltos": 5, "horas": 48, "tolerancia": 0.1},
+     [(1, "A", "B", 1000, USD, USD), (2, "B", "C", 950, USD, USD), (3, "C", "A", 900, USD, USD)],
+     [(1, "A", "B", 1000, USD, USD), (3, "B", "C", 950, USD, USD), (2, "C", "A", 900, USD, USD)]),  # un salto hacia atrás
+    ("R03", {"horas": 6, "tolerancia": None},
+     [(1, "X", "B", 1000, EUR, EUR), (3, "B", "C", 980, USD, USD)],
+     [(1, "X", "B", 1000, EUR, EUR), (3, "B", "C", 980, EUR, EUR)]),        # la moneda no cambia
+    ("R04", {"horas": 6, "reenvio": 0.9},
+     [(1, "A", "B", 1000, USD, USD), (2, "B", "C", 950, USD, USD)],
+     [(1, "A", "B", 1000, USD, USD), (2, "B", "C", 500, USD, USD)]),        # solo reenvía la mitad
+]
+
+
+@pytest.mark.parametrize("codigo, parametros, salta, no_salta", CASOS)
+def test_casos_hechos_a_mano(codigo, parametros, salta, no_salta):
+    assert len(ejecutar(caso(salta), codigo, parametros)) == 1
+    assert len(ejecutar(caso(no_salta), codigo, parametros)) == 0
 
 
 def test_marcadas_cuenta_cada_transferencia_una_vez():

@@ -9,6 +9,7 @@ transferencias que la justifican y una frase con los hechos.
 """
 
 from dataclasses import dataclass, field
+from itertools import product
 from typing import Callable
 
 COLUMNAS = ["disparo", "momento", "cuentas", "justifican", "frase"]
@@ -65,9 +66,147 @@ def _fijar_r00(con, p):
     return {**p, "corte_usd": round(float(corte), 2)}
 
 
+# ---------- Piezas comunes ----------
+
+# Las transferencias entre cuentas distintas, con la cuenta escrita como banco/cuenta
+BASE = """
+    SELECT id, fecha_hora, importe_usd, moneda_pago, moneda_recibida,
+           banco_origen || '/' || cuenta_origen AS origen,
+           banco_destino || '/' || cuenta_destino AS destino
+    FROM transferencias
+    WHERE NOT (banco_origen = banco_destino AND cuenta_origen = cuenta_destino)
+"""
+
+
+def dolares(columna):
+    return f"replace(format('{{:,.0f}}', {columna}), ',', '.')"
+
+
+def plazo(desde, hasta):
+    return f"replace(format('{{:.1f}} h', date_diff('minute', {desde}, {hasta}) / 60), '.', ',')"
+
+
+# ---------- R01: ida y vuelta ----------
+
+def _r01(p):
+    # La vuelta de B a A se compara con lo último que A envió a B (lo de un mismo minuto va junto)
+    return f"""
+        WITH t AS ({BASE}),
+        idas AS (SELECT origen, destino, fecha_hora, sum(importe_usd) AS importe, list(id) AS ids
+                 FROM t GROUP BY origen, destino, fecha_hora)
+        SELECT v.id AS disparo, v.fecha_hora AS momento, [v.destino, v.origen] AS cuentas,
+               i.ids || [v.id] AS justifican,
+               format('{{}} envió {{}} $ a {{}} y {{}} le devolvió {{}} $ {{}} después',
+                      v.destino, {dolares('i.importe')}, v.origen, v.origen, {dolares('v.importe_usd')},
+                      {plazo('i.fecha_hora', 'v.fecha_hora')}) AS frase
+        FROM t v ASOF JOIN idas i
+          ON i.origen = v.destino AND i.destino = v.origen AND v.fecha_hora >= i.fecha_hora
+        WHERE v.fecha_hora - i.fecha_hora <= INTERVAL {p['horas']} HOUR
+          AND v.importe_usd BETWEEN i.importe * {1 - p['tolerancia']} AND i.importe * {1 + p['tolerancia']}
+    """
+
+
+# ---------- R02: ciclo en orden ----------
+
+def _r02(p):
+    # Caminos que salen de una cuenta y van saltando, cada salto después del anterior, dentro del
+    # plazo y con un importe parecido al del salto anterior (en el simulador, entre un 10 %
+    # menos y un 10 % más). Se cierran al volver a la cuenta de salida.
+    pasos = [f"""c1 AS (
+        SELECT origen AS inicio, destino AS actual, fecha_hora AS desde, fecha_hora AS ultima,
+               importe_usd AS primero, importe_usd AS importe, [id] AS ids, [origen, destino] AS cuentas
+        FROM t)"""]
+    for k in range(2, p["saltos"] + 1):
+        pasos.append(f"""c{k}(inicio, actual, desde, ultima, primero, importe, ids, cuentas) AS (
+        SELECT c.inicio, n.destino, c.desde, n.fecha_hora, c.primero, n.importe_usd,
+               c.ids || [n.id], c.cuentas || [n.destino]
+        FROM c{k - 1} c JOIN t n ON n.origen = c.actual
+        WHERE c.actual <> c.inicio
+          AND n.fecha_hora >= c.ultima AND n.fecha_hora <= c.desde + INTERVAL {p['horas']} HOUR
+          AND n.importe_usd BETWEEN c.importe * {1 - p['tolerancia']} AND c.importe * {1 + p['tolerancia']}
+          AND (n.destino = c.inicio OR NOT list_contains(c.cuentas, n.destino)))""")
+    ciclos = " UNION ALL ".join(f"SELECT * FROM c{k} WHERE actual = inicio" for k in range(3, p["saltos"] + 1))
+    return f"""
+        WITH t AS ({BASE}), {", ".join(pasos)}
+        SELECT ids[-1] AS disparo, ultima AS momento, list_sort(list_distinct(cuentas)) AS cuentas, ids AS justifican,
+               format('Ciclo de {{}} saltos en {{}}: {{}}, de {{}} $ a {{}} $',
+                      len(ids), {plazo('desde', 'ultima')}, array_to_string(cuentas, ' → '),
+                      {dolares('primero')}, {dolares('importe')}) AS frase
+        FROM ({ciclos})
+    """
+
+
+# ---------- R03: salto de moneda ----------
+
+def _r03(p):
+    # Un envío se compara con lo último que recibió esa cuenta. Solo importa si la moneda cambia, no cuál es.
+    importe = (f"AND v.importe_usd BETWEEN e.importe * {1 - p['tolerancia']} AND e.importe * {1 + p['tolerancia']}"
+               if p["tolerancia"] is not None else "")
+    return f"""
+        WITH t AS ({BASE}),
+        entradas AS (SELECT destino AS cuenta, fecha_hora, sum(importe_usd) AS importe, list(id) AS ids,
+                            list_sort(list(DISTINCT moneda_recibida)) AS monedas
+                     FROM t GROUP BY destino, fecha_hora)
+        SELECT v.id AS disparo, v.fecha_hora AS momento, [v.origen, v.destino] AS cuentas,
+               e.ids || [v.id] AS justifican,
+               format('{{}} recibió {{}} $ en {{}} y {{}} después envió {{}} $ en {{}} a {{}}',
+                      v.origen, {dolares('e.importe')}, array_to_string(e.monedas, ', '),
+                      {plazo('e.fecha_hora', 'v.fecha_hora')}, {dolares('v.importe_usd')}, v.moneda_pago,
+                      v.destino) AS frase
+        FROM t v ASOF JOIN entradas e ON e.cuenta = v.origen AND v.fecha_hora >= e.fecha_hora
+        WHERE v.fecha_hora - e.fecha_hora <= INTERVAL {p['horas']} HOUR
+          AND NOT list_contains(e.monedas, v.moneda_pago)
+          {importe}
+    """
+
+
+# ---------- R04: paso rápido ----------
+
+def _r04(p):
+    # Un envío a una tercera cuenta que se lleva casi todo lo último que recibió la cuenta
+    return f"""
+        WITH t AS ({BASE}),
+        entradas AS (SELECT destino AS cuenta, fecha_hora, sum(importe_usd) AS importe, list(id) AS ids,
+                            list_sort(list(DISTINCT origen)) AS origenes
+                     FROM t GROUP BY destino, fecha_hora)
+        SELECT v.id AS disparo, v.fecha_hora AS momento,
+               list_sort(list_distinct(e.origenes || [v.origen, v.destino])) AS cuentas,
+               e.ids || [v.id] AS justifican,
+               format('{{}} recibió {{}} $ de {{}} y {{}} después reenvió {{}} $ a {{}}',
+                      v.origen, {dolares('e.importe')}, array_to_string(e.origenes, ', '),
+                      {plazo('e.fecha_hora', 'v.fecha_hora')}, {dolares('v.importe_usd')}, v.destino) AS frase
+        FROM t v ASOF JOIN entradas e ON e.cuenta = v.origen AND v.fecha_hora >= e.fecha_hora
+        WHERE v.fecha_hora - e.fecha_hora <= INTERVAL {p['horas']} HOUR
+          AND v.importe_usd BETWEEN e.importe * {p['reenvio']} AND e.importe * 1.05
+          AND NOT list_contains(e.origenes, v.destino)
+    """
+
+
+def variantes(**opciones):
+    """Todas las combinaciones de las opciones, en orden."""
+    claves = list(opciones)
+    return [dict(zip(claves, valores)) for valores in product(*opciones.values())]
+
+
 REGLAS = {
     "R00": Regla(
         codigo="R00", nombre="Referencia ingenua", patron="Ninguno", indicador="Solo para comparar",
         memoria=0, consulta=_r00, variantes=[{"percentil": 0.9}], fijar=_fijar_r00,
+    ),
+    "R01": Regla(
+        codigo="R01", nombre="Ida y vuelta", patron="Ciclo (de dos cuentas)", indicador="No lo recoge",
+        memoria=3, consulta=_r01, variantes=variantes(horas=[24, 72], tolerancia=[0.1, 0.25]),
+    ),
+    "R02": Regla(
+        codigo="R02", nombre="Ciclo en orden", patron="Ciclo", indicador="No lo recoge",
+        memoria=4, consulta=_r02, variantes=variantes(saltos=[5], horas=[48, 96], tolerancia=[0.1, 0.2]),
+    ),
+    "R03": Regla(
+        codigo="R03", nombre="Salto de moneda", patron="Ninguno concreto", indicador="No lo recoge",
+        memoria=1, consulta=_r03, variantes=variantes(horas=[6, 24], tolerancia=[None, 0.25]),
+    ),
+    "R04": Regla(
+        codigo="R04", nombre="Paso rápido", patron="Random y stack", indicador="Cuenta que solo recibe de terceros",
+        memoria=1, consulta=_r04, variantes=variantes(horas=[6, 24], reenvio=[0.8, 0.9]),
     ),
 }
