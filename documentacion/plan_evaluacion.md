@@ -145,11 +145,18 @@ Además doy tres análisis sin criterio de éxito: qué tipologías cubre cada r
 
 Igual que con el modelo de tarjetas, la congelación es una etiqueta de git, "freeze-v1". Con ella quedan fijos el código de las reglas, los señuelos y la puntuación, "registro/reglas.csv" con el estado final de cada versión, las opciones de H3 y este plan. Después, una sola vez y en este orden:
 
-1. Se abre la prueba final de HI-Small y se miden H2, H3, H5 y H6, además del lift de cada regla.
-2. Se pasa LI-Small.
-3. Se pasa HI-Medium. Con las dos réplicas se cierran H1 y H4.
+1. El paso 11 abre la prueba final de HI-Small y mide H2, H3, H5 y H6, además del lift de cada regla.
+2. El paso 12 pasa LI-Small.
+3. El paso 12 pasa HI-Medium. Con las dos réplicas se cierran H1 y H4.
 
-Cada paso comprueba antes que la etiqueta existe y que no ha cambiado nada congelado, escribe su fichero de resultados y no se puede repetir. La fecha de la congelación la cierro con el director: el anteproyecto la ponía el 13 de noviembre y se retrasa unos días, sin salirse de la convocatoria de diciembre.
+Cada paso comprueba antes que la etiqueta existe y que no ha cambiado nada congelado, escribe su fichero de resultados y no se puede repetir. Lo congelado es todo el código, los pasos 8, 9, 11 y 12, la elección de H3, este plan, "pyproject.toml" y "uv.lock", y el registro de reglas tiene que ser idéntico al de la etiqueta. Antes de pedir ninguna etiqueta, cada paso saca las alertas de todas sus reglas: si algo falla ahí, todavía no se ha visto nada y se puede repetir con el mismo código.
+
+En la prueba de HI-Small:
+
+- Holm se aplica entre las reglas congeladas. R00 se mide como referencia, y R05 y R06 solo para H2, sin entrar en Holm.
+- En H2, una alerta acierta si alguna de las transferencias que la justifican es blanqueo. El test de Fisher es de una cola: si las alertas que conserva el contexto aciertan más que las que descarta. Holm, entre las dos parejas.
+- En H3, las opciones elegidas se reentrenan con diseño y ajuste juntos, como el modelo de tarjetas. Los intervalos salen de 1.000 remuestreos, los mismos para todas las opciones. Además, sin criterio de éxito, cuánto pesa cada variable en (c) y en (d): la media del valor SHAP sin signo.
+- En las tipologías, cuento cuántos intentos de cada una toca cada regla con al menos una transferencia marcada. La fecha de la congelación la cierro con el director: el anteproyecto la ponía el 13 de noviembre y se retrasa unos días, sin salirse de la convocatoria de diciembre.
 
 ## Lo que ya está visto
 
