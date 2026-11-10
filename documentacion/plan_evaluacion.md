@@ -156,7 +156,17 @@ En la prueba de HI-Small:
 - Holm se aplica entre las reglas congeladas. R00 se mide como referencia, y R05 y R06 solo para H2, sin entrar en Holm.
 - En H2, una alerta acierta si alguna de las transferencias que la justifican es blanqueo. El test de Fisher es de una cola: si las alertas que conserva el contexto aciertan más que las que descarta. Holm, entre las dos parejas.
 - En H3, las opciones elegidas se reentrenan con diseño y ajuste juntos, como el modelo de tarjetas. Los intervalos salen de 1.000 remuestreos, los mismos para todas las opciones. Además, sin criterio de éxito, cuánto pesa cada variable en (c) y en (d): la media del valor SHAP sin signo.
-- En las tipologías, cuento cuántos intentos de cada una toca cada regla con al menos una transferencia marcada. La fecha de la congelación la cierro con el director: el anteproyecto la ponía el 13 de noviembre y se retrasa unos días, sin salirse de la convocatoria de diciembre.
+- En las tipologías, cuento cuántos intentos de cada una toca cada regla con al menos una transferencia marcada.
+
+En las réplicas:
+
+- Van en orden: el paso 12 no pasa LI-Small sin la prueba de HI-Small, ni HI-Medium sin LI-Small.
+- Cada regla corre en un proceso aparte y guarda lo que marca en "datos/marcas/". Si una se queda sin memoria, se vuelve a lanzar y solo corren las que faltan, sin haber pedido ninguna etiqueta.
+- Holm, entre las reglas congeladas. Una regla pasa si su lift es mayor que 1 y su p, después de Holm, menor que 0,05. También se mide con señuelos solo del mismo día.
+- H1 se cumple si alguna regla pasa en las dos réplicas.
+- H4 es el Kendall entre el orden de las reglas por lift en la prueba de HI-Small y en cada réplica.
+- H5 toma las reglas que pasan H1 y mira si cada una sigue pasando, en la prueba de HI-Small, solo dentro de ACH.
+- HI-Medium, que va la última, deja escritas H1, H4 y H5. La fecha de la congelación la cierro con el director: el anteproyecto la ponía el 13 de noviembre y se retrasa unos días, sin salirse de la convocatoria de diciembre.
 
 ## Lo que ya está visto
 

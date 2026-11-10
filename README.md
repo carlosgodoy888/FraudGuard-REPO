@@ -6,7 +6,7 @@ FraudGuard detecta fraude con tarjeta y blanqueo de capitales, y explica cada al
 
 ## Estado
 
-En desarrollo. Los datos están preparados y el modelo de fraude con tarjeta está hecho y probado (PR-AUC de 0,79 en la prueba final). Las reglas de blanqueo están medidas en ajuste (se quedan 8 de 14) y estoy preparando la comparación de H3, antes de congelarlo todo y abrir su prueba final.
+En desarrollo. Los datos están preparados y el modelo de fraude con tarjeta está hecho y probado (PR-AUC de 0,79 en la prueba final). Las reglas de blanqueo están medidas en ajuste (se quedan 8 de 14), la comparación de H3 está elegida y los scripts de la prueba final y de las réplicas están listos y ensayados. Falta congelarlo todo y abrir la prueba final.
 
 ## Documentación
 
@@ -48,7 +48,7 @@ Si el registro de los datos ya existe, el paso 1 no lo reescribe: comprueba que 
 
 Los pasos 5 y 6 eligen y prueban el modelo de tarjetas. El 6 ya se ejecutó y no se puede repetir: la prueba final solo se abre una vez.
 
-El paso 7 comprueba con los días de diseño que la comparación con el azar funciona. El paso 8 mide cada regla: en diseño se puede repetir y en ajuste, una sola vez por versión. El paso 9 elige en ajuste la configuración de cada opción de H3. El paso 10 comprueba, sin etiquetas, que las reglas aguantan el tamaño de HI-Medium. El paso 11 abre la prueba final de blanqueo de HI-Small, una sola vez y después de congelar; con --ensayo hace todo el recorrido en ajuste, con las etiquetas barajadas.
+El paso 7 comprueba con los días de diseño que la comparación con el azar funciona. El paso 8 mide cada regla: en diseño se puede repetir y en ajuste, una sola vez por versión. El paso 9 elige en ajuste la configuración de cada opción de H3. El paso 10 comprueba, sin etiquetas, que las reglas aguantan el tamaño de HI-Medium. El paso 11 abre la prueba final de blanqueo de HI-Small, una sola vez y después de congelar; con --ensayo hace todo el recorrido en ajuste, con las etiquetas barajadas. El paso 12 pasa después las réplicas, primero LI-Small y luego HI-Medium, y también tiene su ensayo.
 
 ## Carpetas
 
