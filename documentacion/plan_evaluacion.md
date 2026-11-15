@@ -166,7 +166,7 @@ En las réplicas:
 - H1 se cumple si alguna regla pasa en las dos réplicas.
 - H4 es el Kendall entre el orden de las reglas por lift en la prueba de HI-Small y en cada réplica.
 - H5 toma las reglas que pasan H1 y mira si cada una sigue pasando, en la prueba de HI-Small, solo dentro de ACH.
-- HI-Medium, que va la última, deja escritas H1, H4 y H5. La fecha de la congelación la cierro con el director: el anteproyecto la ponía el 13 de noviembre y se retrasa unos días, sin salirse de la convocatoria de diciembre.
+- HI-Medium, que va la última, deja escritas H1, H4 y H5. La congelación se hizo el 16 de noviembre de 2026, después de revisar el diseño con el director en la reunión de seguimiento del 13, sin cambios. El anteproyecto la ponía el 13 de noviembre.
 
 ## Lo que ya está visto
 
