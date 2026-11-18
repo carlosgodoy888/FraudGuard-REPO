@@ -1,0 +1,246 @@
+{
+  "etiqueta_git": "freeze-v1",
+  "commit": "252632e404c7d1bc6974a928dca13e32143a665b",
+  "fecha": "2026-11-18T03:59:44",
+  "conjunto": "hi_medium",
+  "periodo": "réplica",
+  "transferencias": 22744443,
+  "blanqueo": 25837,
+  "pasan": [
+    "R01",
+    "R03",
+    "R04",
+    "R07",
+    "R08",
+    "R10",
+    "R11",
+    "R13"
+  ],
+  "h4": {
+    "tau": 0.714,
+    "p": 0.014136904761904762,
+    "minimo": 0.6,
+    "cumple": true
+  },
+  "reglas": [
+    {
+      "regla": "R01",
+      "alertas": 942,
+      "segundos": 58.7,
+      "marcadas": 1803,
+      "aciertos": 333,
+      "esperados": 22.9,
+      "lift": 14.535,
+      "p": 1.3214224710646843e-284,
+      "lift_por_dia": "14.78 12.27 13.72 14.23 31.13 14.25 10.68 16.84 16.26 16.11 6.47 32.97",
+      "marcadas_por_acierto": 5.4,
+      "cuentas": 1596,
+      "mismo_dia_marcadas": 1803,
+      "mismo_dia_aciertos": 333,
+      "mismo_dia_esperados": 2.3,
+      "mismo_dia_lift": 145.978,
+      "mismo_dia_p": 0.0,
+      "p_holm": 1.3214224710646843e-284,
+      "mismo_dia_p_holm": 0.0
+    },
+    {
+      "regla": "R03",
+      "alertas": 4741,
+      "segundos": 96.2,
+      "marcadas": 9178,
+      "aciertos": 853,
+      "esperados": 23.4,
+      "lift": 36.401,
+      "p": 0.0,
+      "lift_por_dia": "31.40 27.08 29.05 26.75 104.32 38.81 34.85 28.56 32.95 39.77 36.62 80.52",
+      "marcadas_por_acierto": 10.8,
+      "cuentas": 7744,
+      "mismo_dia_marcadas": 9178,
+      "mismo_dia_aciertos": 853,
+      "mismo_dia_esperados": 10.0,
+      "mismo_dia_lift": 85.382,
+      "mismo_dia_p": 0.0,
+      "p_holm": 0.0,
+      "mismo_dia_p_holm": 0.0
+    },
+    {
+      "regla": "R04",
+      "alertas": 94226,
+      "segundos": 89.3,
+      "marcadas": 183182,
+      "aciertos": 1220,
+      "esperados": 164.9,
+      "lift": 7.398,
+      "p": 0.0,
+      "lift_por_dia": "9.18 8.71 7.68 7.76 5.26 12.48 15.63 7.09 6.66 7.51 7.09 4.91",
+      "marcadas_por_acierto": 150.1,
+      "cuentas": 138720,
+      "mismo_dia_marcadas": 183182,
+      "mismo_dia_aciertos": 1220,
+      "mismo_dia_esperados": 193.6,
+      "mismo_dia_lift": 6.302,
+      "mismo_dia_p": 0.0,
+      "p_holm": 0.0,
+      "mismo_dia_p_holm": 0.0
+    },
+    {
+      "regla": "R07",
+      "alertas": 15090,
+      "segundos": 50.6,
+      "marcadas": 246761,
+      "aciertos": 1800,
+      "esperados": 141.8,
+      "lift": 12.697,
+      "p": 0.0,
+      "lift_por_dia": "19.99 24.47 16.43 22.67 13.95 15.75 19.38 21.48 11.84 8.77 8.67 4.95",
+      "marcadas_por_acierto": 137.1,
+      "cuentas": 79929,
+      "mismo_dia_marcadas": 246761,
+      "mismo_dia_aciertos": 1800,
+      "mismo_dia_esperados": 263.3,
+      "mismo_dia_lift": 6.836,
+      "mismo_dia_p": 0.0,
+      "p_holm": 0.0,
+      "mismo_dia_p_holm": 0.0
+    },
+    {
+      "regla": "R08",
+      "alertas": 2740,
+      "segundos": 50.8,
+      "marcadas": 7513,
+      "aciertos": 882,
+      "esperados": 13.4,
+      "lift": 65.869,
+      "p": 0.0,
+      "lift_por_dia": "40.89 322.92 177.19 113.89 57.36 28.28 27.20 74.39 50.69 421.01 300.35 358.80",
+      "marcadas_por_acierto": 8.5,
+      "cuentas": 9278,
+      "mismo_dia_marcadas": 7513,
+      "mismo_dia_aciertos": 882,
+      "mismo_dia_esperados": 9.3,
+      "mismo_dia_lift": 94.534,
+      "mismo_dia_p": 0.0,
+      "p_holm": 0.0,
+      "mismo_dia_p_holm": 0.0
+    },
+    {
+      "regla": "R10",
+      "alertas": 810,
+      "segundos": 94.9,
+      "marcadas": 1225787,
+      "aciertos": 2483,
+      "esperados": 1161.2,
+      "lift": 2.138,
+      "p": 0.0,
+      "lift_por_dia": "23.68 1.68 1.79 1.89 14.12 27.37 43.99 30.69 1.86 2.15 1.96 9.53",
+      "marcadas_por_acierto": 493.7,
+      "cuentas": 107165,
+      "mismo_dia_marcadas": 1225787,
+      "mismo_dia_aciertos": 2483,
+      "mismo_dia_esperados": 1388.2,
+      "mismo_dia_lift": 1.789,
+      "mismo_dia_p": 1.938969437090012e-176,
+      "p_holm": 0.0,
+      "mismo_dia_p_holm": 3.877938874180024e-176
+    },
+    {
+      "regla": "R11",
+      "alertas": 55651,
+      "segundos": 82.9,
+      "marcadas": 25360,
+      "aciertos": 374,
+      "esperados": 27.4,
+      "lift": 13.64,
+      "p": 1.1043238657441584e-291,
+      "lift_por_dia": "34.15 25.80 30.12 17.73 4.40 33.12 37.50 27.66 21.45 27.50 23.91 3.33",
+      "marcadas_por_acierto": 67.8,
+      "cuentas": 20022,
+      "mismo_dia_marcadas": 25360,
+      "mismo_dia_aciertos": 374,
+      "mismo_dia_esperados": 23.1,
+      "mismo_dia_lift": 16.204,
+      "mismo_dia_p": 0.0,
+      "p_holm": 2.2086477314883168e-291,
+      "mismo_dia_p_holm": 0.0
+    },
+    {
+      "regla": "R13",
+      "alertas": 1118920,
+      "segundos": 844.3,
+      "marcadas": 1118920,
+      "aciertos": 2015,
+      "esperados": 934.8,
+      "lift": 2.155,
+      "p": 0.0,
+      "lift_por_dia": "4.48 3.48 3.28 3.52 1.70 1.75 4.01 5.31 3.83 4.46 2.95 1.56",
+      "marcadas_por_acierto": 555.3,
+      "cuentas": 295044,
+      "mismo_dia_marcadas": 1118920,
+      "mismo_dia_aciertos": 2015,
+      "mismo_dia_esperados": 1211.3,
+      "mismo_dia_lift": 1.664,
+      "mismo_dia_p": 3.852406711876392e-110,
+      "p_holm": 0.0,
+      "mismo_dia_p_holm": 3.852406711876392e-110
+    }
+  ],
+  "h1": {
+    "reglas": [
+      "R01",
+      "R03",
+      "R04",
+      "R07",
+      "R08",
+      "R10",
+      "R11",
+      "R13"
+    ],
+    "cumple": true
+  },
+  "h5": {
+    "reglas": {
+      "R01": {
+        "ach_lift": 26.012,
+        "ach_p_holm": 1.1751627003287936e-20,
+        "pasa": true
+      },
+      "R03": {
+        "ach_lift": 32.187,
+        "ach_p_holm": 4.590493906132127e-59,
+        "pasa": true
+      },
+      "R04": {
+        "ach_lift": 13.007,
+        "ach_p_holm": 8.57369559762862e-45,
+        "pasa": true
+      },
+      "R07": {
+        "ach_lift": 25.654,
+        "ach_p_holm": 1.3904687899453737e-45,
+        "pasa": true
+      },
+      "R08": {
+        "ach_lift": 101.893,
+        "ach_p_holm": 8.373574263090137e-62,
+        "pasa": true
+      },
+      "R10": {
+        "ach_lift": 35.075,
+        "ach_p_holm": 7.761972248048863e-30,
+        "pasa": true
+      },
+      "R11": {
+        "ach_lift": 33.603,
+        "ach_p_holm": 1.853947601554054e-26,
+        "pasa": true
+      },
+      "R13": {
+        "ach_lift": 4.795,
+        "ach_p_holm": 3.8842301858605583e-25,
+        "pasa": true
+      }
+    },
+    "cumple": true
+  },
+  "h4_cumple": true
+}

@@ -80,4 +80,4 @@ Paso LI-Small, subo su resultado a GitHub y solo después abro HI-Medium, para q
 
 ## Incidencias
 
-Ninguna por ahora.
+Ninguna. LI-Small se pasó el 18 de noviembre a las 03:13 y HI-Medium terminó ese mismo día a las 03:59, los dos a la primera y con 111 GB libres en el disco, así que no hizo falta aplicar los apartados 2, 3 ni 4.
