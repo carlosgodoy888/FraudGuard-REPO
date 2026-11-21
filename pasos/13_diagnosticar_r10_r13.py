@@ -24,6 +24,7 @@ import pandas as pd
 
 from fraudguard.carga import abrir
 from fraudguard.reglas import BASE, REGLAS, alertas, marcadas
+from fraudguard.reglas.nuevas import NUEVAS
 
 RAIZ = Path(__file__).resolve().parent.parent
 REGISTRO = RAIZ / "registro" / "reglas.csv"
@@ -34,8 +35,10 @@ FIABLES = {"R01", "R03", "R08"}
 
 
 def congeladas():
+    # Las de freeze-v1: sin las versiones que añade la segunda ronda
     registro = pd.read_csv(REGISTRO).sort_values(["codigo", "version"])
-    ultima = registro.groupby("codigo").tail(1)
+    primera = [not (c in NUEVAS and v == NUEVAS[c].version) for c, v in zip(registro["codigo"], registro["version"])]
+    ultima = registro[primera].groupby("codigo").tail(1)
     return {f["codigo"]: json.loads(f["parametros"]) for _, f in ultima.iterrows() if f["estado"] == "se queda"}
 
 

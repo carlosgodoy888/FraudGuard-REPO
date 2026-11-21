@@ -6,7 +6,6 @@ Uso: uv run pytest
 """
 
 import json
-from pathlib import Path
 
 import duckdb
 import pandas as pd
@@ -17,15 +16,15 @@ from fraudguard.carga import trozos as t
 from fraudguard.reglas import REGLAS, alertas
 from fraudguard.reglas.nuevas import NUEVAS
 from inventados import inventar, sembrar as sembrar_antiguas
+from test_eleccion_nuevas import primera_ronda
 from test_reglas_nuevas import FUENTES, sembrar as sembrar_nuevas
 
-RAIZ = Path(__file__).resolve().parent.parent
 DIAS = pd.date_range("2022-09-01", "2022-09-16")
 
 
 def congeladas():
-    """Las 8 reglas de freeze-v1 con sus parámetros, del registro."""
-    registro = pd.read_csv(RAIZ / "registro" / "reglas.csv").sort_values(["codigo", "version"])
+    """Las 8 reglas de freeze-v1 con sus parámetros, del registro, sin las versiones de la segunda ronda."""
+    registro = primera_ronda().sort_values(["codigo", "version"])
     quedan = registro[registro["estado"] == "se queda"].groupby("codigo").head(1)
     return {f["codigo"]: json.loads(f["parametros"]) for _, f in quedan.iterrows()}
 

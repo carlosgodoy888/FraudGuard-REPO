@@ -5,7 +5,6 @@ Uso: uv run pytest
 
 import importlib.util
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -25,11 +24,17 @@ def variantes(*filas):
     return pd.DataFrame(filas, columns=["parametros", "marcadas", "marcadas_dia_minimo", "lift", "lift_dia_minimo"])
 
 
+def primera_ronda():
+    """El registro de verdad con solo las filas de la primera ronda, esté como esté ahora."""
+    registro = pd.read_csv(RAIZ / "registro" / "reglas.csv")
+    return registro[~paso8.de_la_segunda(registro)]
+
+
 @pytest.fixture
 def registro(tmp_path, monkeypatch):
-    # Una copia del registro de verdad, para no tocarlo
+    # Una copia, para no tocar el de verdad
     copia = tmp_path / "reglas.csv"
-    shutil.copy(RAIZ / "registro" / "reglas.csv", copia)
+    primera_ronda().to_csv(copia, index=False)
     monkeypatch.setattr(paso8, "REGISTRO", copia)
     return copia
 
