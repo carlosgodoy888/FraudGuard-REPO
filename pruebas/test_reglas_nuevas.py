@@ -5,6 +5,7 @@ las variantes. Después, cada regla con un caso que tiene que saltar y otro, cas
 Uso: uv run pytest
 """
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import pytest
 
 import fraudguard.etiquetas as puerta
 from fraudguard.reglas import COLUMNAS, REGLAS, alertas
-from fraudguard.reglas.nuevas import NUEVAS, TOPE
+from fraudguard.reglas.nuevas import DESDE_LO_MEDIDO, NUEVAS, TOPE
 from inventados import inventar
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -342,3 +343,47 @@ def test_r18_marca_los_envios_de_ese_dia_hasta_que_salta(datos, variante):
         filas = por_id.loc[list(a.justifican)]
         assert filas["cuenta_origen"].nunique() == 1
         assert (filas["fecha_hora"].dt.date == a.momento.date()).all() and (filas["fecha_hora"] <= a.momento).all()
+
+
+# ---------- R14 solo calcula lo que puede tocar lo medido ----------
+
+SIN_RECORTE = dataclasses.replace(
+    NUEVAS["R14"], consulta=lambda p: NUEVAS["R14"].consulta(p).replace(f"AND {DESDE_LO_MEDIDO}", ""))
+
+
+def ejecutar_desde(datos, regla, p, desde):
+    with duckdb.connect() as con:
+        con.register("datos", datos.assign(medir=datos["fecha_hora"] >= pd.Timestamp(desde)))
+        con.execute("CREATE OR REPLACE VIEW transferencias AS SELECT * FROM datos")
+        return alertas(con, regla, p)
+
+
+def test_el_recorte_de_r14_esta_en_su_consulta():
+    p = NUEVAS["R14"].variantes[0]
+    assert DESDE_LO_MEDIDO in NUEVAS["R14"].consulta(p) and DESDE_LO_MEDIDO not in SIN_RECORTE.consulta(p)
+
+
+@pytest.mark.parametrize("desde", ["2022-09-06 00:00", "2022-09-06 12:00", "2022-09-06 18:00"])
+@pytest.mark.parametrize("variante", NUEVAS["R14"].variantes, ids=NOMBRE)
+def test_r14_da_lo_mismo_sin_el_recorte(datos, variante, desde):
+    assert comparable(ejecutar_desde(datos, NUEVAS["R14"], variante, desde)) == \
+        comparable(ejecutar_desde(datos, SIN_RECORTE, variante, desde))
+
+
+def colectora_dos_veces(horas_entre):
+    """La forma colectora dos veces con la misma cuenta B. La segunda paga 1 h después de que empiece lo medido."""
+    filas = []
+    for vez, pago in enumerate([1 - horas_entre, 1]):
+        filas += [(pago - 2 + i / 6, f"O{vez}{i}", "B", 500, USD, USD) for i in range(5)] + [(pago, "B", "C", 2400, USD, USD)]
+    return caso(filas)
+
+
+@pytest.mark.parametrize("horas_entre, salta", [(29, False), (30, False), (31, True), (32, True)])
+def test_r14_con_el_recorte_en_el_limite_de_las_30_h(horas_entre, salta):
+    # La primera vez, que no se mide, impide la segunda si van a 30 h o menos. Con 31 y 32 h la
+    # primera queda fuera del recorte, y la segunda salta igual que sin él
+    p = {"minimo": 3, "saca": 0.8}
+    con_recorte = ejecutar(colectora_dos_veces(horas_entre), NUEVAS["R14"], p)
+    assert comparable(con_recorte) == comparable(ejecutar(colectora_dos_veces(horas_entre), SIN_RECORTE, p))
+    assert len(con_recorte) == (1 if salta else 0)
+

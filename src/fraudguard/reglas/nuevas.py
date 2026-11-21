@@ -118,6 +118,9 @@ def _r16(p):
 
 # ---------- R14: colectora ----------
 
+DESDE_LO_MEDIDO = "fecha_hora >= (SELECT min(fecha_hora) FROM transferencias WHERE medir) - INTERVAL 30 HOUR"
+
+
 def _r14(p):
     # Una mula: en las 30 h anteriores (24 para recoger y 6 para sacar) recibe de al menos el mínimo
     # de cuentas, la mayoría nuevas para ella, y en las últimas 6 h las dos cuentas a las que más paga
@@ -142,10 +145,12 @@ def _r14(p):
                               RANGE BETWEEN INTERVAL 30 HOUR PRECEDING AND CURRENT ROW),
                    saca AS (PARTITION BY cuenta ORDER BY fecha_hora
                             RANGE BETWEEN INTERVAL 6 HOUR PRECEDING AND CURRENT ROW)),
-        -- A quién fue el dinero solo se mira cuando ya se cumple lo demás
+        -- A quién fue el dinero solo se mira cuando ya se cumple lo demás, y desde 30 h antes de lo que se
+        -- mide: una candidata anterior ni salta en el periodo medido ni impide que salte nada en él
         candidatas AS (
             SELECT * FROM cuenta
-            WHERE sale AND remitentes >= {m} AND 2 * nuevas >= remitentes AND sacado >= recibido * {parte}),
+            WHERE sale AND remitentes >= {m} AND 2 * nuevas >= remitentes AND sacado >= recibido * {parte}
+              AND {DESDE_LO_MEDIDO}),
         hacia AS (
             SELECT c.id, j.otra, sum(j.importe_usd) AS importe
             FROM candidatas c
