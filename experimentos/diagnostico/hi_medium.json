@@ -1,0 +1,57 @@
+{
+  "conjunto": "hi_medium",
+  "periodo": "réplica",
+  "nota": "solo volumen",
+  "R10": {
+    "parametros": {
+      "horas": 72,
+      "minimo": 5
+    },
+    "alertas": 810,
+    "transferencias_marcadas": 1228161,
+    "marcadas_por_alerta": 1516.2,
+    "marcas_por_alerta": {
+      "media": 1516.7,
+      "mediana": 40.0,
+      "p90": 61.0,
+      "maximo": 217288
+    },
+    "contrapartes_por_alerta": {
+      "media": 256.1,
+      "mediana": 11.0,
+      "p90": 14.0,
+      "maximo": 36008
+    },
+    "cuentas_distintas": 698,
+    "alertas_que_ya_cumplian_antes": 2,
+    "pct_alertas_que_ya_cumplian_antes": 0.2,
+    "pct_marcas_de_esas_alertas": 0.0,
+    "segundos": 111.6
+  },
+  "R13": {
+    "parametros": {
+      "alcance": "cuenta",
+      "horas": 24
+    },
+    "transferencias_marcadas": 1118920,
+    "trafico_del_periodo": 22744443,
+    "pct_trafico": 4.9,
+    "cuentas_senaladas": 57408,
+    "marcas_por_fuente": {
+      "R01": 1102,
+      "R03": 18686,
+      "R04": 1027690,
+      "R07": 54807,
+      "R08": 5328,
+      "R10": 7960,
+      "R11": 26162
+    },
+    "pct_con_R04": 91.8,
+    "pct_solo_R04": 90.3,
+    "pct_con_alguna_fiable": 2.2,
+    "pct_a_destino_nuevo": 0.3,
+    "quedarian_con_fiables_y_destino_nuevo": 2138,
+    "pct_trafico_que_quedaria": 0.0,
+    "segundos": 841.1
+  }
+}
