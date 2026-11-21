@@ -9,3 +9,12 @@ ibm_aml,LI-Small_Patterns.txt,99156,1374,734c15b7ff4be1a04a3529bd1524b92c1e8b622
 ibm_aml,LI-Small_Trans.csv,650422357,6924049,f7a9940339c78b5d1476071505b5867c0f5319640b9c4279d13f531bf965319d,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
 ibm_aml,LI-Small_accounts.csv,47248016,712688,f51322afe81859fefc58b09cae6068dbdacce78cd9dfb9ef2b693e5190ec4718,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-08
 ulb,creditcard.csv,150828752,284807,76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89,kaggle.com/datasets/mlg-ulb/creditcardfraud,3,2026-11-08
+ibm_aml,HI-Large_Patterns.txt,13807473,187337,bcf815a1931cfdcefd5d6d9feaa8f95dbc33cfd6ef8cd52d9a41e8d994c22820,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,HI-Large_accounts.csv,147691860,2126855,c799ad2527e90b439147942518ae9a19f660e70ae6c3b78029ecb380a2d81cf4,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,LI-Large_Patterns.txt,1934790,26115,1f7024cdc01a7b0bfcba00db7e72946f65ebf08cfd9f4cc61259ce54b7541e0c,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,LI-Large_accounts.csv,144349585,2079627,8e68ee4767cfb9a280a94cc31ff8a6c3c71e4c58aad8939e3f13fc2194030b0c,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,LI-Medium_Patterns.txt,390893,5277,6aa4c4041894eb272339ed10c862a4ee1ac53a469326ed9dd3dd9e35da0e625c,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,LI-Medium_Trans.csv,2976436978,31251483,0fc89584453c97472b1bfde7ca746e21d7167140c22a6c4875272b197a4a3910,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,LI-Medium_accounts.csv,141781157,2040823,d553f80638c183dd0b015f85810da7085a2fcf0adb4abee61f2ed609c693cab4,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,HI-Large_Trans.csv,17052760651,179702229,d13635e297c64673826217631fb88d635c4f506052e1bde833895eda2a65c3f2,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21
+ibm_aml,LI-Large_Trans.csv,16742513790,176066557,9240e875e7522400c0bd4db1049108b18bb43bbba0a96ff221b62cdef3f7a094,kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml,8,2026-11-21

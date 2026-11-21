@@ -84,7 +84,10 @@ def test_ulb_etiqueta_solo_0_o_1(con):
 # ---------- IBM: transferencias ----------
 
 # Solo los conjuntos que ya estén convertidos
-CONVERTIDOS = [c for c in ("hi_small", "li_small", "hi_medium") if (PREPARADOS / f"{c}.parquet").exists()]
+CONVERTIDOS = [c for c in ("hi_small", "li_small", "hi_medium", "li_medium", "hi_large", "li_large")
+               if (PREPARADOS / f"{c}.parquet").exists()]
+# Fechas que puede tener cada conjunto, con su cola: los Large empiezan el 1 de agosto
+FECHAS = {"hi_large": ("2022-08-01", "2023-01-01"), "li_large": ("2022-08-01", "2023-01-01")}
 CONJUNTOS_IBM = pytest.mark.parametrize("conjunto", CONVERTIDOS)
 
 
@@ -116,9 +119,10 @@ def test_ibm_formatos_conocidos(con, conjunto):
 
 
 @CONJUNTOS_IBM
-def test_ibm_fechas_en_septiembre_2022(con, conjunto):
+def test_ibm_fechas_dentro_de_su_periodo(con, conjunto):
+    desde, hasta = FECHAS.get(conjunto, ("2022-09-01", "2022-10-01"))
     fuera = valor(con, f"""SELECT count(*) FROM {ruta(PREPARADOS, conjunto)}
-        WHERE fecha_hora < TIMESTAMP '2022-09-01' OR fecha_hora >= TIMESTAMP '2022-10-01'""")
+        WHERE fecha_hora < TIMESTAMP '{desde}' OR fecha_hora >= TIMESTAMP '{hasta}'""")
     assert fuera == 0
 
 

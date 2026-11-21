@@ -19,6 +19,9 @@ ORDEN_IBM = {
     "hi_small": ["calentamiento", "diseño", "ajuste", "prueba", "cola"],
     "li_small": ["calentamiento", "réplica", "cola"],
     "hi_medium": ["calentamiento", "réplica", "cola"],
+    "li_medium": ["calentamiento", "réplica", "cola"],
+    "hi_large": ["calentamiento", "réplica", "cola"],
+    "li_large": ["calentamiento", "réplica", "cola"],
 }
 CONJUNTOS_IBM = pytest.mark.parametrize("conjunto", list(ORDEN_IBM))
 
@@ -105,7 +108,7 @@ def test_la_prueba_esta_sellada():
         cargar("ulb", ["diseño", "prueba"])
 
 
-@pytest.mark.parametrize("conjunto", ["li_small", "hi_medium"])
+@pytest.mark.parametrize("conjunto", ["li_small", "hi_medium", "li_medium", "hi_large", "li_large"])
 def test_las_replicas_estan_selladas(conjunto):
     with pytest.raises(PermissionError):
         cargar(conjunto, "réplica")

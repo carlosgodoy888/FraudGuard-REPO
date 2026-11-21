@@ -71,15 +71,18 @@ def test_solo_quien_debe_nombra_cada_carpeta(palabra):
 
 @pytest.mark.parametrize("fichero", [
     "ulb", "ulb_limpio",
-    *(f"{c}{parte}" for c in ("hi_small", "li_small", "hi_medium") for parte in ("", "_limpio", "_cuentas")),
+    *(f"{c}{parte}" for c in ("hi_small", "li_small", "hi_medium", "li_medium", "hi_large", "li_large")
+      for parte in ("", "_limpio", "_cuentas")),
 ])
 def test_preparados_sin_etiqueta(fichero):
     columnas = {c for c, *_ in duckdb.sql(f"DESCRIBE SELECT * FROM {ruta(fichero)}").fetchall()}
     assert not columnas & COLUMNAS_DE_ETIQUETA
 
 
+# Los Large salen del mismo código y, con 180 millones de filas, esta prueba tardaría demasiado
 @pytest.mark.parametrize("fichero, tiempo", [
     ("ulb", "Time"), ("hi_small", "fecha_hora"), ("li_small", "fecha_hora"), ("hi_medium", "fecha_hora"),
+    ("li_medium", "fecha_hora"),
 ])
 def test_el_id_no_sigue_el_orden_del_fichero(fichero, tiempo):
     # El id tiene que salir de ordenar por tiempo y, en los empates, por la huella de la fila
@@ -104,7 +107,7 @@ def test_la_prueba_sigue_sellada(pedir):
 
 
 @pytest.mark.parametrize("pedir", [puerta.etiquetas, puerta.patrones])
-@pytest.mark.parametrize("conjunto", ["li_small", "hi_medium"])
+@pytest.mark.parametrize("conjunto", ["li_small", "hi_medium", "li_medium", "hi_large", "li_large"])
 def test_las_replicas_siguen_selladas(pedir, conjunto):
     with pytest.raises(PermissionError):
         pedir(conjunto, "réplica", motivo="comprobar el sello")

@@ -1,12 +1,14 @@
 """Paso 4: limpiar los datos y repartirlos por tiempo.
 
 Cada fila queda marcada con su periodo. En la ULB: diseño, ajuste o prueba.
-En IBM: calentamiento, diseño, ajuste, prueba y cola en HI-Small, y calentamiento,
-réplica y cola en LI-Small y HI-Medium. Los cortes y los tipos de cambio se apuntan en registro/.
+En IBM: calentamiento, diseño, ajuste, prueba y cola en HI-Small, y calentamiento, réplica y cola
+en los demás. Los cortes y los tipos de cambio se apuntan en registro/.
 
 Uso: uv run python pasos/04_limpiar_y_repartir.py
+     uv run python pasos/04_limpiar_y_repartir.py --conjunto li_medium   (solo ese, sin rehacer los demás)
 """
 
+import sys
 from pathlib import Path
 
 import duckdb
@@ -15,17 +17,22 @@ RAIZ = Path(__file__).resolve().parent.parent
 PREPARADOS = RAIZ / "datos" / "preparados"
 REGISTRO = RAIZ / "registro"
 
-# Cortes por días de septiembre de 2022: cada periodo llega hasta el día indicado, sin incluirlo.
-# Lo que queda después es la cola de la simulación, con muy pocas transferencias sueltas.
+# Cortes por días de 2022: cada periodo llega hasta el día indicado, sin incluirlo. Los Large
+# empiezan el 1 de agosto y llevan cuatro semanas de historia. Lo que queda después es la cola
+# de la simulación, con muy pocas transferencias sueltas.
 CORTES = {
     "hi_small": [("calentamiento", "2022-09-05"), ("diseño", "2022-09-07"),
                  ("ajuste", "2022-09-09"), ("prueba", "2022-09-11")],
     "li_small": [("calentamiento", "2022-09-05"), ("réplica", "2022-09-11")],
     "hi_medium": [("calentamiento", "2022-09-05"), ("réplica", "2022-09-17")],
+    "li_medium": [("calentamiento", "2022-09-05"), ("réplica", "2022-09-17")],
+    "hi_large": [("calentamiento", "2022-08-29"), ("réplica", "2022-11-06")],
+    "li_large": [("calentamiento", "2022-08-29"), ("réplica", "2022-11-06")],
 }
 
-# El tipo de cambio sale de los seis primeros días de cada conjunto, sin mirar etiquetas
-CAMBIO_HASTA = "2022-09-07"
+# El tipo de cambio sale de los seis primeros días de cada conjunto, sin mirar etiquetas.
+# Todos empiezan el 1 de septiembre menos los Large, que empiezan el 1 de agosto.
+CAMBIO_HASTA = {"hi_large": "2022-08-07", "li_large": "2022-08-07"}
 
 
 def limpiar_ulb(con):
@@ -52,11 +59,12 @@ def limpiar_ulb(con):
 def tipos_de_cambio(con, conjunto):
     # Cuando se paga en una moneda y se cobra en dólares, lo cobrado entre lo pagado es el cambio.
     # Se usa la mediana.
+    hasta = CAMBIO_HASTA.get(conjunto, "2022-09-07")
     con.execute(f"""
         INSERT INTO cambios
         SELECT '{conjunto}', moneda_pago, median(importe_recibido / importe_pagado), count(*)
         FROM '{PREPARADOS / f"{conjunto}.parquet"}'
-        WHERE moneda_recibida = 'US Dollar' AND fecha_hora < TIMESTAMP '{CAMBIO_HASTA}'
+        WHERE moneda_recibida = 'US Dollar' AND fecha_hora < TIMESTAMP '{hasta}'
         GROUP BY moneda_pago
     """)
 
@@ -91,15 +99,22 @@ def apuntar_particiones(con, conjuntos):
 
 
 def main():
-    # LI-Small y HI-Medium solo si ya se han pasado a Parquet (paso 2 con --todos)
+    # Cada conjunto de IBM, solo si ya se ha pasado a Parquet (paso 2)
     conjuntos = [c for c in CORTES if (PREPARADOS / f"{c}.parquet").exists()]
+    # Con --conjunto se limpia solo ese y se respetan los tipos de cambio ya apuntados de los demás
+    solo = sys.argv[sys.argv.index("--conjunto") + 1] if "--conjunto" in sys.argv else None
+    if solo and solo not in conjuntos:
+        sys.exit(f"{solo} no tiene cortes o no está pasado a Parquet (paso 2)")
 
     con = duckdb.connect()
     con.execute(f"SET temp_directory = '{PREPARADOS / '.temporal'}'")  # por si falta memoria
-    limpiar_ulb(con)
-
     con.execute("CREATE TABLE cambios (conjunto VARCHAR, moneda VARCHAR, dolares_por_unidad DOUBLE, casos BIGINT)")
-    for conjunto in conjuntos:
+    if solo:
+        con.execute(f"INSERT INTO cambios SELECT * FROM read_csv('{REGISTRO / 'tipos_de_cambio.csv'}') WHERE conjunto <> '{solo}'")
+    else:
+        limpiar_ulb(con)
+
+    for conjunto in [solo] if solo else conjuntos:
         tipos_de_cambio(con, conjunto)
         limpiar_ibm(con, conjunto)
     con.execute(f"COPY (SELECT * FROM cambios ORDER BY conjunto, moneda) TO '{REGISTRO / 'tipos_de_cambio.csv'}' (HEADER)")

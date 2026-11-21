@@ -14,7 +14,8 @@ import duckdb
 RAIZ = Path(__file__).resolve().parent.parent
 PREPARADOS = RAIZ / "datos" / "preparados"
 SALIDA = RAIZ / "documentacion" / "calidad_datos.md"
-CONJUNTOS_IBM = {"hi_small": "HI-Small", "li_small": "LI-Small", "hi_medium": "HI-Medium"}
+CONJUNTOS_IBM = {"hi_small": "HI-Small", "li_small": "LI-Small", "hi_medium": "HI-Medium",
+                 "li_medium": "LI-Medium", "hi_large": "HI-Large", "li_large": "LI-Large"}
 
 
 def n(numero, decimales=0):

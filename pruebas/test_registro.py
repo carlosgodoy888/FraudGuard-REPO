@@ -47,3 +47,21 @@ def test_si_algo_cambia_se_para(paso1, cambio):
     with pytest.raises(SystemExit):
         paso1.main([])
     assert paso1.SALIDA.read_text() == antes
+
+
+def test_anadir_apunta_solo_los_nuevos(paso1):
+    antes = paso1.SALIDA.read_text()
+    (paso1.ORIGINALES / "ibm_aml" / "LI-Medium_Trans.csv").write_text("x\n1\n")
+    paso1.main(["--anadir"])
+    despues = paso1.SALIDA.read_text()
+    assert despues.startswith(antes) and "LI-Medium_Trans.csv" in despues[len(antes):]
+    paso1.main([])  # y desde ahí el registro cuadra con los ficheros
+
+
+def test_anadir_se_para_si_cambia_uno_que_ya_estaba(paso1):
+    (paso1.ORIGINALES / "ulb" / "creditcard.csv").write_text("a,b\n1,3\n")
+    (paso1.ORIGINALES / "ibm_aml" / "LI-Medium_Trans.csv").write_text("x\n1\n")
+    antes = paso1.SALIDA.read_text()
+    with pytest.raises(SystemExit):
+        paso1.main(["--anadir"])
+    assert paso1.SALIDA.read_text() == antes

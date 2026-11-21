@@ -1,9 +1,11 @@
 """Paso 1: registrar los datos originales con su huella.
 
 Si el registro ya existe, no lo reescribe: comprueba que los ficheros son los mismos y, si alguno
-ha cambiado, falta o sobra, avisa y se para. Con --nuevo lo reescribe a propósito.
+ha cambiado, falta o sobra, avisa y se para. Con --anadir apunta los ficheros nuevos sin tocar los
+que ya estaban, y con --nuevo lo reescribe entero a propósito.
 
 Uso: uv run python pasos/01_registrar_datos.py
+     uv run python pasos/01_registrar_datos.py --anadir  (apuntar ficheros nuevos, como LI-Medium)
      uv run python pasos/01_registrar_datos.py --nuevo   (reescribir el registro)
 """
 
@@ -71,13 +73,32 @@ def diferencias(guardado, actual):
     return sorted(avisos)
 
 
+def anadir(guardado, actual):
+    """Apunta al final los ficheros nuevos. Los que ya estaban tienen que seguir igual."""
+    claves = {(f["conjunto"], f["fichero"]) for f in guardado}
+    nuevos = [f for f in actual if (f["conjunto"], f["fichero"]) not in claves]
+    avisos = diferencias(guardado, [f for f in actual if f not in nuevos])
+    if avisos:
+        print("\nLos ficheros ya registrados no son los mismos:\n  " + "\n  ".join(avisos))
+        sys.exit("No toco el registro.")
+    hoy = date.today().isoformat()
+    with open(SALIDA, "a", newline="", encoding="utf-8") as f:
+        escritor = csv.DictWriter(f, fieldnames=list(guardado[0]))
+        escritor.writerows({**fila, "fecha_registro": hoy} for fila in nuevos)
+    print(f"\n{len(nuevos)} ficheros nuevos apuntados en registro/datos.csv")
+
+
 def main(argumentos=None):
     argumentos = sys.argv[1:] if argumentos is None else argumentos
     actual = leer()
 
     if SALIDA.exists() and "--nuevo" not in argumentos:
         with open(SALIDA, encoding="utf-8") as f:
-            avisos = diferencias(list(csv.DictReader(f)), actual)
+            guardado = list(csv.DictReader(f))
+        if "--anadir" in argumentos:
+            anadir(guardado, actual)
+            return
+        avisos = diferencias(guardado, actual)
         if avisos:
             print("\nLos datos no son los del registro:\n  " + "\n  ".join(avisos))
             sys.exit("No toco el registro. Si el cambio es a propósito, usa --nuevo.")

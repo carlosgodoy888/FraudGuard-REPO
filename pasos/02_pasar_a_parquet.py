@@ -2,6 +2,7 @@
 
 Uso: uv run python pasos/02_pasar_a_parquet.py            (ULB y HI-Small)
      uv run python pasos/02_pasar_a_parquet.py --todos    (también LI-Small y HI-Medium)
+     uv run python pasos/02_pasar_a_parquet.py --conjunto LI-Medium   (solo ese, sin rehacer los demás)
 """
 
 import csv
@@ -135,14 +136,19 @@ def convertir_ibm(con, conjunto):
 
 
 def main():
-    conjuntos = ["HI-Small", "LI-Small", "HI-Medium"] if "--todos" in sys.argv else ["HI-Small"]
+    if "--conjunto" in sys.argv:
+        # Solo ese conjunto de IBM, por ejemplo LI-Medium, sin rehacer los que ya están
+        conjuntos = [sys.argv[sys.argv.index("--conjunto") + 1]]
+    else:
+        conjuntos = ["HI-Small", "LI-Small", "HI-Medium"] if "--todos" in sys.argv else ["HI-Small"]
     PREPARADOS.mkdir(parents=True, exist_ok=True)
     ETIQUETAS.mkdir(parents=True, exist_ok=True)
 
     con = duckdb.connect()
     con.execute(f"SET temp_directory = '{PREPARADOS / '.temporal'}'")  # por si falta memoria
 
-    convertir_ulb(con)
+    if "--conjunto" not in sys.argv:
+        convertir_ulb(con)
     for conjunto in conjuntos:
         convertir_ibm(con, conjunto)
     con.close()
