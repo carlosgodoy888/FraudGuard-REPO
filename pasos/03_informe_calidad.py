@@ -60,13 +60,17 @@ def informe_ibm(con, tabla_ibm, nombre):
 
     filas, desde, hasta, minimo, maximo = consulta(
         f"SELECT count(*), min(fecha_hora), max(fecha_hora), min(importe_pagado), max(importe_pagado) FROM {t}")[0]
-    distintas = consulta(f"SELECT count(*) FROM (SELECT DISTINCT * EXCLUDE (id) FROM {t})")[0][0]
+    por_dia = consulta(f"SELECT CAST(fecha_hora AS DATE), count(*) FROM {t} GROUP BY 1 ORDER BY 1")
+    # Dos filas repetidas tienen la misma fecha, así que se buscan día a día: con los Large,
+    # buscarlas en todo el conjunto de golpe no cabe en memoria
+    distintas = sum(consulta(f"""SELECT count(*) FROM (SELECT DISTINCT * EXCLUDE (id) FROM {t}
+        WHERE fecha_hora >= TIMESTAMP '{dia}' AND fecha_hora < TIMESTAMP '{dia}' + INTERVAL 1 DAY)""")[0][0]
+        for dia, _ in por_dia)
     a_si_misma, reinversion, cambio_moneda = consulta(f"""SELECT
         sum(CAST(banco_origen = banco_destino AND cuenta_origen = cuenta_destino AS INT)),
         sum(CAST(formato_pago = 'Reinvestment' AS INT)),
         sum(CAST(moneda_pago <> moneda_recibida AS INT)) FROM {t}""")[0]
     cuentas, numeros = consulta(f"SELECT count(*), count(DISTINCT cuenta) FROM {cuentas_t}")[0]
-    por_dia = consulta(f"SELECT CAST(fecha_hora AS DATE), count(*) FROM {t} GROUP BY 1 ORDER BY 1")
     formatos = consulta(f"SELECT formato_pago, count(*) FROM {t} GROUP BY 1 ORDER BY 2 DESC")
     monedas = consulta(f"SELECT moneda_pago, count(*) FROM {t} GROUP BY 1 ORDER BY 2 DESC")
 

@@ -6,8 +6,11 @@ en los demás. Los cortes y los tipos de cambio se apuntan en registro/.
 
 Uso: uv run python pasos/04_limpiar_y_repartir.py
      uv run python pasos/04_limpiar_y_repartir.py --conjunto li_medium   (solo ese, sin rehacer los demás)
+     uv run python pasos/04_limpiar_y_repartir.py --conjunto hi_medium --comprobar
+         (lo rehace aparte y comprueba que sale igual que lo que ya hay, sin tocar nada)
 """
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -69,19 +72,44 @@ def tipos_de_cambio(con, conjunto):
     """)
 
 
-def limpiar_ibm(con, conjunto):
+def limpiar_ibm(con, conjunto, comprobar=False):
     # Aquí no se quita nada: las transferencias repetidas son microtransferencias en bitcoin
     periodos = " ".join(f"WHEN fecha_hora < TIMESTAMP '{hasta}' THEN '{periodo}'" for periodo, hasta in CORTES[conjunto])
+    # El cambio va en un CASE y no en un JOIN: así las filas salen en el mismo orden de id que el
+    # preparado y no hay que reordenarlas, que con los Large no cabe en memoria
+    cambio = " ".join(f"WHEN '{moneda}' THEN CAST('{valor!r}' AS DOUBLE)" for moneda, valor in con.execute(
+        "SELECT moneda, dolares_por_unidad FROM cambios WHERE conjunto = ?", [conjunto]).fetchall())
+    ya_hecho = limpio = PREPARADOS / f"{conjunto}_limpio.parquet"
+    if comprobar:
+        limpio = PREPARADOS / ".comprobar" / limpio.name
+        limpio.parent.mkdir(exist_ok=True)
     con.execute(f"""
         COPY (
-            SELECT t.*,
-                   t.importe_pagado * c.dolares_por_unidad AS importe_usd,
+            SELECT *,
+                   importe_pagado * CASE moneda_pago {cambio} END AS importe_usd,
                    CASE {periodos} ELSE 'cola' END AS periodo
-            FROM '{PREPARADOS / f"{conjunto}.parquet"}' t
-            JOIN cambios c ON c.conjunto = '{conjunto}' AND c.moneda = t.moneda_pago
-            ORDER BY t.id
-        ) TO '{PREPARADOS / f"{conjunto}_limpio.parquet"}' (FORMAT parquet)
+            FROM '{PREPARADOS / f"{conjunto}.parquet"}'
+        ) TO '{limpio}' (FORMAT parquet)
     """)
+
+    # Toda moneda tiene su cambio y la fila n sigue llevando el id n
+    sin_cambio, desfases, primero = con.execute(f"""
+        SELECT count(*) - count(importe_usd), count(DISTINCT id - file_row_number), min(id)
+        FROM read_parquet('{limpio}', file_row_number = true)""").fetchone()
+    assert sin_cambio == 0, f"{conjunto}: {sin_cambio:,} transferencias en una moneda sin cambio"
+    assert (desfases, primero) == (1, 1), f"{conjunto}: el limpio no ha quedado en orden de id"
+
+    if comprobar:
+        columnas = lambda fichero: con.execute(f"DESCRIBE SELECT * FROM '{fichero}'").fetchall()
+        distintas = con.execute(f"""
+            SELECT count(*) FROM (
+                (SELECT * FROM '{ya_hecho}' EXCEPT ALL SELECT * FROM '{limpio}')
+                UNION ALL
+                (SELECT * FROM '{limpio}' EXCEPT ALL SELECT * FROM '{ya_hecho}'))""").fetchone()[0]
+        iguales = columnas(ya_hecho) == columnas(limpio) and distintas == 0
+        shutil.rmtree(limpio.parent)
+        assert iguales, f"{conjunto}: el limpio no sale igual que el que ya había ({distintas:,} filas distintas)"
+        print(f"{conjunto}: el limpio sale igual que el que ya había")
 
 
 def apuntar_particiones(con, conjuntos):
@@ -105,6 +133,9 @@ def main():
     solo = sys.argv[sys.argv.index("--conjunto") + 1] if "--conjunto" in sys.argv else None
     if solo and solo not in conjuntos:
         sys.exit(f"{solo} no tiene cortes o no está pasado a Parquet (paso 2)")
+    comprobar = "--comprobar" in sys.argv
+    if comprobar and not solo:
+        sys.exit("--comprobar va con --conjunto")
 
     con = duckdb.connect()
     con.execute(f"SET temp_directory = '{PREPARADOS / '.temporal'}'")  # por si falta memoria
@@ -116,7 +147,11 @@ def main():
 
     for conjunto in [solo] if solo else conjuntos:
         tipos_de_cambio(con, conjunto)
-        limpiar_ibm(con, conjunto)
+        limpiar_ibm(con, conjunto, comprobar)
+    if comprobar:
+        # Solo se compara: no se toca el registro
+        con.close()
+        return
     con.execute(f"COPY (SELECT * FROM cambios ORDER BY conjunto, moneda) TO '{REGISTRO / 'tipos_de_cambio.csv'}' (HEADER)")
 
     apuntar_particiones(con, conjuntos)

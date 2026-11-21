@@ -3,10 +3,16 @@
 Uso: uv run python pasos/02_pasar_a_parquet.py            (ULB y HI-Small)
      uv run python pasos/02_pasar_a_parquet.py --todos    (también LI-Small y HI-Medium)
      uv run python pasos/02_pasar_a_parquet.py --conjunto LI-Medium   (solo ese, sin rehacer los demás)
+     uv run python pasos/02_pasar_a_parquet.py --conjunto HI-Medium --comprobar
+         (lo rehace aparte y comprueba que sale igual que lo que ya hay, sin tocarlo)
+
+Las transferencias de IBM se numeran semana a semana, para que los Large quepan en el Mac.
 """
 
 import csv
+import shutil
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 import duckdb
@@ -79,6 +85,69 @@ def separar(con, tabla, etiqueta):
     guardar(con, f"SELECT id, {etiqueta} FROM {tabla} ORDER BY id", ETIQUETAS / f"{tabla}_etiquetas.parquet")
 
 
+def numerar_por_semanas(con, origen, preparado, etiquetas):
+    # Da los mismos id que numerar() y separar(), pero semana a semana: con los Large, ordenar
+    # 180 millones de filas de golpe no cabe. Como el orden va primero por fecha, cada semana
+    # empieza justo donde acabó la anterior.
+    trozos_p = preparado.parent / f".trozos_{preparado.stem}"
+    trozos_e = etiquetas.parent / f".trozos_{etiquetas.stem}"
+    trozos_p.mkdir(parents=True, exist_ok=True)
+    trozos_e.mkdir(parents=True, exist_ok=True)
+
+    # Primero se lee el CSV una vez, con su número de fila. Lleva la etiqueta, así que va con las etiquetas
+    crudo = trozos_e / "crudo.parquet"
+    guardar(con, f"SELECT row_number() OVER () AS fila, * FROM {origen}", crudo)
+    columnas = [c for c, *_ in con.execute(f"DESCRIBE SELECT * FROM '{crudo}'").fetchall()
+                if c not in ("fila", "es_blanqueo")]
+    huella = "md5(concat_ws('|', " + ", ".join(f'"{c}"' for c in columnas) + "))"
+    semanas = con.execute(f"""
+        SELECT date_trunc('week', fecha_hora), count(*) FROM '{crudo}' GROUP BY 1 ORDER BY 1""").fetchall()
+    assert None not in [semana for semana, _ in semanas], "hay transferencias sin fecha"
+
+    hechas = 0
+    for i, (semana, filas) in enumerate(semanas):
+        con.execute(f"""
+            CREATE OR REPLACE TEMP TABLE trozo AS
+            SELECT {hechas} + row_number() OVER (ORDER BY fecha_hora, {huella}, fila) AS id, * EXCLUDE (fila)
+            FROM '{crudo}'
+            WHERE fecha_hora >= TIMESTAMP '{semana}' AND fecha_hora < TIMESTAMP '{semana + timedelta(days=7)}'
+        """)
+        assert con.execute("SELECT count(*) FROM trozo").fetchone()[0] == filas, f"la semana {semana} no cuadra"
+        guardar(con, "SELECT * EXCLUDE (es_blanqueo) FROM trozo ORDER BY id", trozos_p / f"{i:03}.parquet")
+        guardar(con, "SELECT id, es_blanqueo FROM trozo ORDER BY id", trozos_e / f"{i:03}.parquet")
+        hechas += filas
+    con.execute("DROP TABLE trozo")
+    crudo.unlink()
+
+    # Se juntan las semanas en su orden y se comprueba que no se ha movido nada
+    for trozos, destino in ((trozos_p, preparado), (trozos_e, etiquetas)):
+        partes = [str(trozos / f"{i:03}.parquet") for i in range(len(semanas))]
+        guardar(con, f"SELECT * FROM read_parquet({partes})", destino)
+        en_orden(con, destino, hechas)
+        shutil.rmtree(trozos)
+    return hechas
+
+
+def en_orden(con, fichero, filas):
+    # La fila n del fichero tiene que llevar el id n: sin huecos, sin repetidos y en orden
+    total, desfases, primero = con.execute(f"""
+        SELECT count(*), count(DISTINCT id - file_row_number), min(id)
+        FROM read_parquet('{fichero}', file_row_number = true)""").fetchone()
+    assert (total, desfases, primero) == (filas, 1, 1), f"{fichero.name} no ha quedado en orden de id"
+
+
+def comparar(con, ya_hecho, nuevo):
+    # Mismas columnas y mismas filas. Como los id no se repiten, eso es que son iguales fila a fila
+    columnas = lambda fichero: con.execute(f"DESCRIBE SELECT * FROM '{fichero}'").fetchall()
+    assert columnas(ya_hecho) == columnas(nuevo), f"{nuevo.name}: cambian las columnas"
+    distintas = con.execute(f"""
+        SELECT count(*) FROM (
+            (SELECT * FROM '{ya_hecho}' EXCEPT ALL SELECT * FROM '{nuevo}')
+            UNION ALL
+            (SELECT * FROM '{nuevo}' EXCEPT ALL SELECT * FROM '{ya_hecho}'))""").fetchone()[0]
+    assert distintas == 0, f"{nuevo.name}: {distintas:,} filas no coinciden"
+
+
 def convertir_ulb(con):
     numerar(con, "ulb", f"""(
         SELECT * EXCLUDE (Class), CAST(Class AS TINYINT) AS es_fraude
@@ -110,17 +179,29 @@ def leer_patrones(ruta):
     return patrones
 
 
-def convertir_ibm(con, conjunto):
+def convertir_ibm(con, conjunto, comprobar=False):
     tabla = conjunto.lower().replace("-", "_")  # HI-Small -> hi_small
     carpeta = ORIGINALES / "ibm_aml"
+    preparado = PREPARADOS / f"{tabla}.parquet"
+    etiquetas = ETIQUETAS / f"{tabla}_etiquetas.parquet"
+    if comprobar:
+        # Se rehace en una carpeta aparte, para compararlo con lo que ya hay sin tocarlo
+        preparado = PREPARADOS / ".comprobar" / preparado.name
+        etiquetas = ETIQUETAS / ".comprobar" / etiquetas.name
 
-    numerar(con, tabla, f"""read_csv('{carpeta / f"{conjunto}_Trans.csv"}', header = true,
-        columns = {como_sql(COLUMNAS_IBM)}, timestampformat = '%Y/%m/%d %H:%M')""", "fecha_hora", "es_blanqueo")
-    filas, blanqueo = con.execute(f"SELECT count(*), sum(es_blanqueo) FROM {tabla}").fetchone()
+    filas = numerar_por_semanas(con, f"""read_csv('{carpeta / f"{conjunto}_Trans.csv"}', header = true,
+        columns = {como_sql(COLUMNAS_IBM)}, timestampformat = '%Y/%m/%d %H:%M')""", preparado, etiquetas)
     assert filas == filas_registradas(f"{conjunto}_Trans.csv"), f"no cuadran las filas de {conjunto}"
 
-    separar(con, tabla, "es_blanqueo")
-    con.execute(f"DROP TABLE {tabla}")
+    if comprobar:
+        comparar(con, PREPARADOS / preparado.name, preparado)
+        comparar(con, ETIQUETAS / etiquetas.name, etiquetas)
+        shutil.rmtree(preparado.parent)
+        shutil.rmtree(etiquetas.parent)
+        print(f"{tabla:10} {filas:>12,} transferencias: semana a semana sale igual que lo que ya había")
+        return
+
+    blanqueo = con.execute(f"SELECT sum(es_blanqueo) FROM '{etiquetas}'").fetchone()[0]
 
     guardar(con, f"""
         SELECT * FROM read_csv('{carpeta / f"{conjunto}_accounts.csv"}', header = true,
@@ -150,7 +231,7 @@ def main():
     if "--conjunto" not in sys.argv:
         convertir_ulb(con)
     for conjunto in conjuntos:
-        convertir_ibm(con, conjunto)
+        convertir_ibm(con, conjunto, comprobar="--comprobar" in sys.argv)
     con.close()
 
 
