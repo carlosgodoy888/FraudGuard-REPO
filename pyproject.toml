@@ -5,12 +5,14 @@ description = "FraudGuard: detección explicable de fraude con tarjeta y de blan
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=2.0.0",
+    "fastapi>=0.165.0",
     "matplotlib>=3.11.2",
     "pandas>=3.1.1",
     "pyarrow>=26.0.1",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
     "shap>=0.54.1",
+    "uvicorn>=0.54.0",
     "xgboost>=3.4.1",
 ]
 
@@ -35,6 +37,7 @@ forbidden_modules = ["fraudguard.etiquetas"]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28.1",
     "import-linter>=2.16",
     "ipykernel>=7.4.0",
     "pytest>=9.2.0",
