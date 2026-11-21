@@ -154,7 +154,8 @@ def main():
         return
     con.execute(f"COPY (SELECT * FROM cambios ORDER BY conjunto, moneda) TO '{REGISTRO / 'tipos_de_cambio.csv'}' (HEADER)")
 
-    apuntar_particiones(con, conjuntos)
+    # Con --conjunto puede haber alguno ya en Parquet pero sin limpiar todavía: ese no se apunta
+    apuntar_particiones(con, [c for c in conjuntos if (PREPARADOS / f"{c}_limpio.parquet").exists()])
     con.close()
 
 

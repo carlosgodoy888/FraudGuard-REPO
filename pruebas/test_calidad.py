@@ -86,8 +86,8 @@ def test_ulb_etiqueta_solo_0_o_1(con):
 # Solo los conjuntos que ya estén convertidos
 CONVERTIDOS = [c for c in ("hi_small", "li_small", "hi_medium", "li_medium", "hi_large", "li_large")
                if (PREPARADOS / f"{c}.parquet").exists()]
-# Fechas que puede tener cada conjunto, con su cola: los Large empiezan el 1 de agosto
-FECHAS = {"hi_large": ("2022-08-01", "2023-01-01"), "li_large": ("2022-08-01", "2023-01-01")}
+# Fechas que puede tener cada conjunto, con su cola: los Large van del 1 de agosto al 12 de enero de 2023
+FECHAS = {"hi_large": ("2022-08-01", "2023-02-01"), "li_large": ("2022-08-01", "2023-02-01")}
 CONJUNTOS_IBM = pytest.mark.parametrize("conjunto", CONVERTIDOS)
 
 
