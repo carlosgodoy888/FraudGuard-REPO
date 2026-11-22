@@ -1,0 +1,172 @@
+{
+  "conjunto": "hi_medium",
+  "fecha": "2026-11-22T00:30:49",
+  "todas_iguales": false,
+  "distintas": [
+    "R14 v1",
+    "R18 importe x3",
+    "R18 importe x5"
+  ],
+  "reglas": [
+    {
+      "regla": "R01 v1",
+      "alertas": 942,
+      "marcadas": 1839,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 92.4
+    },
+    {
+      "regla": "R03 v1",
+      "alertas": 4741,
+      "marcadas": 9188,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 94.0
+    },
+    {
+      "regla": "R04 v1",
+      "alertas": 94226,
+      "marcadas": 183482,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 96.2
+    },
+    {
+      "regla": "R07 v1",
+      "alertas": 15090,
+      "marcadas": 259322,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 228.1
+    },
+    {
+      "regla": "R08 v1",
+      "alertas": 2740,
+      "marcadas": 15791,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 204.1
+    },
+    {
+      "regla": "R10 v2",
+      "alertas": 810,
+      "marcadas": 1228161,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 273.1
+    },
+    {
+      "regla": "R11 v1",
+      "alertas": 55651,
+      "marcadas": 25371,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 256.5
+    },
+    {
+      "regla": "R13 v1",
+      "alertas": 1118920,
+      "marcadas": 1118920,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 3599.1
+    },
+    {
+      "regla": "R02 v2",
+      "alertas": 51,
+      "marcadas": 154,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 1077.4
+    },
+    {
+      "regla": "R06 v2",
+      "alertas": 51363,
+      "marcadas": 171918,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 308.6
+    },
+    {
+      "regla": "R09 v2",
+      "alertas": 26,
+      "marcadas": 260,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 741.6
+    },
+    {
+      "regla": "R10 v3",
+      "alertas": 2919,
+      "marcadas": 22315,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 902.4
+    },
+    {
+      "regla": "R13 v2",
+      "alertas": 2143,
+      "marcadas": 2143,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 1176.7
+    },
+    {
+      "regla": "R14 v1",
+      "alertas": 1169,
+      "marcadas": 8566,
+      "igual_por_semanas": false,
+      "igual_por_dias": true,
+      "segundos": 676.3
+    },
+    {
+      "regla": "R16 v1",
+      "alertas": 74328,
+      "marcadas": 305503,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 410.2
+    },
+    {
+      "regla": "R17 v1",
+      "alertas": 11685,
+      "marcadas": 25969,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 311.8
+    },
+    {
+      "regla": "R18 destinos x3",
+      "alertas": 152223,
+      "marcadas": 2103792,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 155.8
+    },
+    {
+      "regla": "R18 destinos x5",
+      "alertas": 73609,
+      "marcadas": 1218664,
+      "igual_por_semanas": true,
+      "igual_por_dias": true,
+      "segundos": 142.5
+    },
+    {
+      "regla": "R18 importe x3",
+      "alertas": 1098983,
+      "marcadas": 4181843,
+      "igual_por_semanas": false,
+      "igual_por_dias": true,
+      "segundos": 110.0
+    },
+    {
+      "regla": "R18 importe x5",
+      "alertas": 606597,
+      "marcadas": 2250781,
+      "igual_por_semanas": false,
+      "igual_por_dias": true,
+      "segundos": 97.3
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "conjunto": "hi_large",
+  "semana": [
+    "2022-08-22",
+    "2022-08-29"
+  ],
+  "fecha": "2026-11-21T19:30:04",
+  "transferencias_de_la_semana": 11994374,
+  "transferencias_de_la_semana_mas_cargada": 14810002,
+  "segundos": 3598.7,
+  "segundos_semana_mas_cargada": 4443.5,
+  "fallos": [],
+  "reglas": [
+    {
+      "regla": "R01 v1",
+      "segundos": 28.8,
+      "memoria_gb": 8.59
+    },
+    {
+      "regla": "R03 v1",
+      "segundos": 27.8,
+      "memoria_gb": 9.4
+    },
+    {
+      "regla": "R04 v1",
+      "segundos": 25.3,
+      "memoria_gb": 8.45
+    },
+    {
+      "regla": "R07 v1",
+      "segundos": 51.2,
+      "memoria_gb": 9.2
+    },
+    {
+      "regla": "R08 v1",
+      "segundos": 55.0,
+      "memoria_gb": 9.29
+    },
+    {
+      "regla": "R10 v2",
+      "segundos": 81.1,
+      "memoria_gb": 9.94
+    },
+    {
+      "regla": "R11 v1",
+      "segundos": 61.2,
+      "memoria_gb": 9.87
+    },
+    {
+      "regla": "R13 v1",
+      "segundos": 1237.3,
+      "memoria_gb": 8.51
+    },
+    {
+      "regla": "R02 v2",
+      "segundos": 210.8,
+      "memoria_gb": 7.97
+    },
+    {
+      "regla": "R06 v2",
+      "segundos": 95.5,
+      "memoria_gb": 8.52
+    },
+    {
+      "regla": "R09 v2",
+      "segundos": 357.3,
+      "memoria_gb": 9.44
+    },
+    {
+      "regla": "R10 v3",
+      "segundos": 306.0,
+      "memoria_gb": 8.24
+    },
+    {
+      "regla": "R13 v2",
+      "segundos": 496.2,
+      "memoria_gb": 8.05
+    },
+    {
+      "regla": "R14 v1",
+      "segundos": 123.1,
+      "memoria_gb": 10.27
+    },
+    {
+      "regla": "R16 v1",
+      "segundos": 148.1,
+      "memoria_gb": 9.74
+    },
+    {
+      "regla": "R17 v1",
+      "segundos": 117.0,
+      "memoria_gb": 9.58
+    },
+    {
+      "regla": "R18 destinos x3",
+      "segundos": 61.2,
+      "memoria_gb": 9.54
+    },
+    {
+      "regla": "R18 destinos x5",
+      "segundos": 58.6,
+      "memoria_gb": 10.16
+    },
+    {
+      "regla": "R18 importe x3",
+      "segundos": 28.8,
+      "memoria_gb": 10.15
+    },
+    {
+      "regla": "R18 importe x5",
+      "segundos": 28.4,
+      "memoria_gb": 9.67
+    }
+  ],
+  "cabe_en_el_mac": false
+}
