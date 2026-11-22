@@ -1,0 +1,43 @@
+R18 importe x3
+  de una vez y por semanas: 1098983 y 1098983 alertas
+    marcas iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    alertas sin la frase iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    frases distintas: 3
+      alerta 10672090: 13.716 frente a 13.715
+      alerta 14479644: 147.524 frente a 147.525
+      alerta 24523971: 11.293 frente a 11.292
+  de una vez, dos veces: 1098983 y 1098983 alertas
+    marcas iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    alertas sin la frase iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    frases distintas: 6
+      alerta 12345265: 11.939 frente a 11.938
+      alerta 12437417: 232.514 frente a 232.513
+      alerta 14479644: 147.524 frente a 147.525
+      alerta 22960608: 1.095.345 frente a 1.095.344
+      alerta 24523971: 11.293 frente a 11.292
+  (158 s)
+R18 importe x5
+  de una vez y por semanas: 606597 y 606597 alertas
+    marcas iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    alertas sin la frase iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    frases distintas: 2
+      alerta 14479644: 147.525 frente a 147.524
+      alerta 19470951: 426.095 frente a 426.096
+  de una vez, dos veces: 606597 y 606597 alertas
+    marcas iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    alertas sin la frase iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    frases distintas: 3
+      alerta 10672090: 13.716 frente a 13.715
+      alerta 12519402: 18.577 frente a 18.578
+      alerta 14244505: 13.894 frente a 13.895
+  (113 s)
+R14 v1
+  de una vez y por semanas: 1169 y 1169 alertas
+    marcas iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    alertas sin la frase iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    frases distintas: 0
+  de una vez, dos veces: 1169 y 1169 alertas
+    marcas iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    alertas sin la frase iguales: sí (0 solo en la primera, 0 solo en la segunda)
+    frases distintas: 0
+  (536 s)
