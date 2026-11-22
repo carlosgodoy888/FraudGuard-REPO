@@ -1,12 +1,16 @@
-"""Paso 16: el examen del paso 14, con menos hilos de DuckDB cuando una regla se queda sin memoria.
+"""Paso 16: el examen del paso 14 cuando una regla se queda sin memoria.
 
-En HI-Large, R14 v1 se quedó sin memoria con los 16 hilos que DuckDB usa por defecto en este Mac
-(12,7 GB de los 12,7 que se permite). Este paso lanza el paso 14 tal cual, sin cambiar nada de lo
-que calcula: solo cuántos hilos usa DuckDB, como si se ejecutara en una máquina con menos núcleos.
-Si una regla se queda sin memoria, se repite con la mitad de hilos, hasta 2.
+En HI-Large, R14 v1 se quedó sin memoria (12,7 GB de los 12,7 que DuckDB se permite en este Mac)
+con 16 hilos y también con 8, 4 y 2: lo que no cabe no es el trabajo en paralelo, sino lo que entra
+en cada trozo de 7 días. Este paso lanza el paso 14 tal cual, sin cambiar nada de lo que calcula;
+solo cambia cómo se ejecuta: de cuántos días es cada trozo de una regla y cuántos hilos usa DuckDB.
+Si una regla se queda sin memoria, se repite por trozos de 1 día, que dan las mismas marcas que por
+semanas (lo comprobó el paso 14 --troceo antes de congelar), y después con la mitad de hilos, hasta 2.
+Las semanas con las que se resume el resultado no cambian: los trozos más cortos solo afectan a marcar.
 
 Uso:
     uv run python pasos/16_examinar_con_menos_hilos.py --conjunto hi_large
+    FRAUDGUARD_DIAS_POR_REGLA="R14 v1=1" uv run python pasos/16_examinar_con_menos_hilos.py --conjunto hi_large
     FRAUDGUARD_HILOS=8 uv run python pasos/16_examinar_con_menos_hilos.py --conjunto hi_large
 """
 
@@ -27,6 +31,16 @@ HILOS = int(os.environ["FRAUDGUARD_HILOS"]) if os.environ.get("FRAUDGUARD_HILOS"
 SIN_MEMORIA = 3  # código de salida de un proceso que se ha quedado sin memoria
 
 
+def en_dias(n):
+    return f"{n} día" if n == 1 else f"{n} días"
+
+
+def dias_por_regla():
+    """Las reglas que empiezan con trozos más cortos, por ejemplo FRAUDGUARD_DIAS_POR_REGLA="R14 v1=1"."""
+    texto = os.environ.get("FRAUDGUARD_DIAS_POR_REGLA", "")
+    return {regla.strip(): int(dias) for regla, dias in (par.split("=") for par in texto.split(";") if par.strip())}
+
+
 def conectar():
     paso14.TEMPORAL.mkdir(parents=True, exist_ok=True)
     config = {"temp_directory": str(paso14.TEMPORAL)}
@@ -36,28 +50,42 @@ def conectar():
 
 
 def lanzar(orden):
-    """Cada regla en su proceso, como en el paso 14, pero a través de este paso; si se queda sin
-    memoria, se repite con la mitad de hilos."""
-    hilos = HILOS
+    """Cada regla en su proceso, como en el paso 14, pero a través de este paso. Si se queda sin
+    memoria, se repite primero por trozos de 1 día y después con la mitad de hilos."""
+    regla = orden[1]
+    hilos, dias = HILOS, dias_por_regla().get(regla, paso14.DIAS)
     while True:
         entorno = dict(os.environ)
+        entorno["FRAUDGUARD_DIAS"] = str(dias)
         if hilos:
             entorno["FRAUDGUARD_HILOS"] = str(hilos)
+        if dias != paso14.DIAS:
+            print(f"  {regla}: por trozos de {en_dias(dias)}", flush=True)
         codigo = subprocess.run([sys.executable, __file__, *orden], env=entorno).returncode
-        actuales = hilos or os.cpu_count()
-        if codigo != SIN_MEMORIA or actuales <= 2:
+        if codigo != SIN_MEMORIA:
             return codigo
-        hilos = max(2, actuales // 2)
-        print(f"  {orden[1]}: sin memoria con {actuales} hilos; se repite con {hilos}", flush=True)
+        actuales = hilos or os.cpu_count()
+        if dias > 1:
+            print(f"  {regla}: sin memoria por trozos de {en_dias(dias)}; se repite por trozos de 1 día", flush=True)
+            dias = 1
+        elif actuales > 2:
+            hilos = max(2, actuales // 2)
+            print(f"  {regla}: sin memoria con {actuales} hilos; se repite con {hilos}", flush=True)
+        else:
+            return codigo
 
 
 paso14.conectar = conectar
 paso14.lanzar = lanzar
+# Solo el proceso que marca una regla cambia el tamaño de sus trozos
+if "--marcar" in sys.argv and os.environ.get("FRAUDGUARD_DIAS"):
+    paso14.DIAS = int(os.environ["FRAUDGUARD_DIAS"])
 
 
 if __name__ == "__main__":
     try:
         paso14.main()
     except duckdb.OutOfMemoryException as error:
-        print(f"Sin memoria con {HILOS or os.cpu_count()} hilos: {str(error).splitlines()[0]}", file=sys.stderr, flush=True)
+        print(f"Sin memoria con {HILOS or os.cpu_count()} hilos y trozos de {en_dias(paso14.DIAS)}: "
+              f"{str(error).splitlines()[0]}", file=sys.stderr, flush=True)
         sys.exit(SIN_MEMORIA)
