@@ -117,3 +117,20 @@ def test_otro_resultado_no_se_repite(monkeypatch, codigo):
     llamadas = simular(monkeypatch, [codigo], None)
     assert paso16.lanzar(ORDEN) == codigo
     assert llamadas == [("7", None)]
+
+
+def test_sin_indicar_nada_entran_las_20(monkeypatch):
+    monkeypatch.delenv("FRAUDGUARD_FUERA", raising=False)
+    examen = paso16.paso14.reglas_del_examen("hi_large")
+    assert len(examen) == 20 and "R14 v1" in examen
+
+
+def test_la_que_se_deja_fuera_no_entra_y_las_demas_si(monkeypatch):
+    monkeypatch.setenv("FRAUDGUARD_FUERA", "R14 v1")
+    examen = paso16.paso14.reglas_del_examen("hi_large")
+    assert len(examen) == 19 and "R14 v1" not in examen
+
+
+def test_se_pueden_dejar_fuera_varias(monkeypatch):
+    monkeypatch.setenv("FRAUDGUARD_FUERA", "R14 v1; R17 v1")
+    assert not {"R14 v1", "R17 v1"} & set(paso16.paso14.reglas_del_examen("li_large"))
