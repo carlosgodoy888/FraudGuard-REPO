@@ -18,5 +18,12 @@ Lo que decido, el 23/11 a las 13:30, antes de pedir ninguna etiqueta de HI-Large
 
 Nada de esto cambia ninguna regla, ni los datos, ni lo que se mide.
 
+### Actualización, 23/11 a las 14:10
+Al crear el codespace, GitHub solo me ofrece dos máquinas: de 2 núcleos y 8 GB de memoria, o de 4 núcleos y 16 GB. Con 16 GB, DuckDB se queda con la misma memoria que en mi Mac, donde R14 ya falló, y las máquinas más grandes no están disponibles para mi cuenta. Así que Codespaces no me sirve, y aplico lo que decidí para ese caso: R14 queda fuera del examen de HI-Large.
+
+En LI-Large miro antes, sin etiquetas, si su primera semana tiene el mismo problema. Si no lo tiene, R14 se marca en mi Mac como las demás y entra en el examen; si lo tiene, también queda fuera.
+
+En el Large donde R14 quede fuera, la corrección por comparaciones múltiples (Holm) se hace con una regla menos. Lo comprobaré también contando R14 como no superada, para ver si cambia algo.
+
 ### Resultado
 Lo completo cuando acabe.
