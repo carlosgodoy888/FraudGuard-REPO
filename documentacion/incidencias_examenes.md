@@ -1,32 +1,31 @@
 # Incidencias de los exámenes de la segunda ronda
 
-Aquí apunto lo que pasa durante los exámenes y lo que decido, siempre antes de pedir las etiquetas del examen al que afecta. Cuando acaben los tres exámenes lo pasaré al pre-registro, que hasta entonces está congelado.
+En este fichero cuento lo que pasó durante los exámenes de HI-Large y LI-Large y lo que decidí en cada momento. Cada decisión la subí a GitHub antes de pedir ninguna etiqueta del examen al que afectaba, y las horas de esos commits lo prueban.
 
-## 23/11/2026: R14 no cabe en la memoria de mi Mac
+## R14 no cabía en la memoria de mi Mac
 
-Al marcar R14 en HI-Large, mi Mac se quedó sin memoria. Lo intenté de varias formas, por semanas y por días y con 16, 8, 4 y 2 hilos, y siempre pasó lo mismo. Las otras 19 reglas se han marcado sin problema en HI-Large y en LI-Large, y no he pedido ninguna etiqueta de ninguno de los dos.
+Al marcar R14 en HI-Large, el Mac se quedaba sin memoria. Probé todo lo que tenía a mano: trozos de una semana y de un día, y 16, 8, 4 y 2 hilos. Siempre acababa igual. Las otras 19 reglas se marcaron sin problema.
 
-Para entender por qué, hice un diagnóstico que no usa etiquetas:
-- Todo el problema está en la primera semana de HI-Large, del 29/8 al 4/9, y en dos cuentas enormes.
-- Al principio del periodo medido solo hay 6 días de historia, así que casi todas las relaciones de esas cuentas parecen nuevas y R14 tiene que hacer miles de millones de sumas.
-- El resto de semanas apenas le dan trabajo.
+Para entender qué pasaba, hice un diagnóstico que no usa etiquetas. Todo el problema estaba en la primera semana de la réplica, del 29 de agosto al 4 de septiembre, y en dos cuentas enormes del mismo banco. Al principio del periodo solo hay seis días de historia, así que casi todas las relaciones de esas dos cuentas parecían nuevas, y R14 tenía que guardar a la vez unos 1.870 millones de sumas. El resto de semanas apenas le daban trabajo.
 
-Lo que decido, el 23/11 a las 13:30, antes de pedir ninguna etiqueta de HI-Large y de LI-Large:
-- Como dice el pre-registro para lo que no cabe en memoria, marco R14 en GitHub Codespaces, en una máquina con más memoria y con el mismo código. Allí solo se marca: las etiquetas las pido en mi Mac, como en el resto del examen. Si en LI-Large no pasa lo mismo, allí R14 se marca en mi Mac como las demás.
-- Antes compruebo dos cosas: que los datos que subo son idénticos a los de mi Mac (misma huella SHA-256) y que otra regla, R04, marca allí exactamente lo mismo que aquí.
-- Si a las 17:00 R14 no está marcada en alguno de los dos Large, en ese Large la dejo fuera y lo cuento. R14 sigue teniendo su examen en LI-Medium, donde pasó.
+Cambiar R14 para evitarlo no era una opción: estaba congelada, y tocarla después de abrir los exámenes habría invalidado su resultado.
 
-Nada de esto cambia ninguna regla, ni los datos, ni lo que se mide.
+## Lo que decidí, y cuándo
 
-### Actualización, 23/11 a las 14:10
-Al crear el codespace, GitHub solo me ofrece dos máquinas: de 2 núcleos y 8 GB de memoria, o de 4 núcleos y 16 GB. Con 16 GB, DuckDB se queda con la misma memoria que en mi Mac, donde R14 ya falló, y las máquinas más grandes no están disponibles para mi cuenta. Así que Codespaces no me sirve, y aplico lo que decidí para ese caso: R14 queda fuera del examen de HI-Large.
+Todo fue el 23 de noviembre:
+- 13:21. El pre-registro dice que lo que no cabe en memoria se examina en GitHub Codespaces, en una máquina mayor y con el mismo código. Decidí hacerlo así, con un límite: si a las 17:00 R14 no estaba marcada, quedaría fuera de los Large.
+- 14:10. Al crear la máquina, GitHub solo me ofrecía dos, de 8 y de 16 GB de memoria; como mucho, lo mismo que mi Mac. Codespaces no me servía, así que R14 quedó fuera del examen de HI-Large. Para LI-Large decidí mirar antes, sin etiquetas, si le pasaba lo mismo.
+- 18:58. Le pasaba lo mismo: unos 1.870 millones de sumas en su primera semana, el 95 % por dos cuentas del mismo banco. R14 quedó también fuera de LI-Large.
 
-En LI-Large miro antes, sin etiquetas, si su primera semana tiene el mismo problema. Si no lo tiene, R14 se marca en mi Mac como las demás y entra en el examen; si lo tiene, también queda fuera.
+Ninguna de estas decisiones cambió una regla, los datos o la forma de medir.
 
-En el Large donde R14 quede fuera, la corrección por comparaciones múltiples (Holm) se hace con una regla menos. Lo comprobaré también contando R14 como no superada, para ver si cambia algo.
+## Cómo terminó
 
-### Actualización, 23/11 a las 19:00
-He mirado la primera semana de LI-Large, sin etiquetas, y tiene el mismo problema que HI-Large: R14 tendría que guardar 1.870 millones de sumas a la vez, y el 95 % viene de dos cuentas enormes del banco 070. Así que, como decidí a las 14:10, R14 también queda fuera del examen de LI-Large. Los dos Large se examinan con las otras 19 reglas.
+HI-Large y LI-Large se examinaron ese mismo día, a las 19:03 y a las 19:07, con las 19 reglas restantes. Al dejar fuera R14, la corrección de Holm se hace con una regla menos. La repetí como si R14 estuviera y no hubiera pasado, y ninguna otra regla cambia de resultado.
 
-### Resultado
-Lo completo cuando acabe.
+En resumen, los dos exámenes confirman lo principal:
+- Las 8 reglas de la primera ronda vuelven a encontrar más blanqueo que el azar en los dos Large. Su orden se mantiene en HI-Large, pero no del todo en LI-Large, el conjunto con menos blanqueo.
+- De las reglas nuevas pasan 8 de 11 en HI-Large y 7 de 11 en LI-Large. R10 v3 y R13 v2 pasan en los dos y siguen dando alertas que se pueden revisar.
+- R09 v2 no marcó nada en ninguno de los dos, y R17 volvió a quedar por debajo del azar.
+
+R14 conserva su examen de LI-Medium, donde pasó con un lift de 2,9. Los resultados completos están en "experimentos/segunda/".
