@@ -25,5 +25,8 @@ En LI-Large miro antes, sin etiquetas, si su primera semana tiene el mismo probl
 
 En el Large donde R14 quede fuera, la corrección por comparaciones múltiples (Holm) se hace con una regla menos. Lo comprobaré también contando R14 como no superada, para ver si cambia algo.
 
+### Actualización, 23/11 a las 19:00
+He mirado la primera semana de LI-Large, sin etiquetas, y tiene el mismo problema que HI-Large: R14 tendría que guardar 1.870 millones de sumas a la vez, y el 95 % viene de dos cuentas enormes del banco 070. Así que, como decidí a las 14:10, R14 también queda fuera del examen de LI-Large. Los dos Large se examinan con las otras 19 reglas.
+
 ### Resultado
 Lo completo cuando acabe.
