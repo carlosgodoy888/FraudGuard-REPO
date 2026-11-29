@@ -1,0 +1,400 @@
+{
+  "aviso_arriba": "Informe hecho con plantillas a partir de los hechos del caso. No usa inteligencia artificial.",
+  "aviso_final": "Este informe ordena los hechos. No es una conclusión: la decide una persona.",
+  "lectura_conjunta": "Lectura conjunta de las alertas; no es una regla evaluada.",
+  "reglas": {
+    "R01": {
+      "id": "FR-01",
+      "que_busca": "Una cuenta envía dinero a otra y, en menos de 24 h, la otra le devuelve casi lo mismo (como mucho un 25 % más o menos).",
+      "por_que": "El dinero sale y vuelve casi igual en muy poco tiempo. Sin un motivo comercial, puede servir para aparentar actividad o para mezclar dinero de distinto origen.",
+      "legitimas": "La devolución de un pago hecho por error o de un pedido anulado; un préstamo a muy corto plazo entre empresas del mismo grupo.",
+      "comprobar": "Si las dos cuentas habían operado antes; si la diferencia entre los dos importes tiene explicación (una comisión, un cambio de moneda); si se repite con las mismas cuentas.",
+      "pedir": "El justificante de la devolución o el contrato del préstamo.",
+      "indicador": "El catálogo no lo recoge como tal.",
+      "indicador_pendiente": false,
+      "en_sencillo": "el dinero va y vuelve entre dos cuentas",
+      "en_pocas_palabras": "envió dinero a otra cuenta y se lo devolvieron casi entero en menos de 24 h",
+      "al_cliente": [
+        "devolucion"
+      ],
+      "pregunta": "¿Sabes qué operación es (una devolución, un préstamo...) y si hay algún justificante?"
+    },
+    "R02": {
+      "id": "FR-02",
+      "que_busca": "El dinero sale de una cuenta, pasa por otras (de 3 a 8 saltos, cada uno con un importe parecido al anterior, como mucho un 10 % más o menos) y vuelve a la primera en menos de 96 h.",
+      "por_que": "Que el dinero vuelva a su origen después de pasar por varias cuentas no suele tener sentido comercial. Sirve para aparentar movimiento o para alejar el dinero de su origen y devolverlo limpio.",
+      "legitimas": "Compensaciones entre empresas de un mismo grupo; pagos circulares de una cadena de suministro.",
+      "comprobar": "Qué relación tienen las cuentas de la vuelta; si alguna es nueva o se abrió hace poco; si hay facturas que expliquen cada salto.",
+      "pedir": "Las facturas o los contratos de cada salto.",
+      "indicador": "El catálogo no lo recoge como tal.",
+      "indicador_pendiente": false,
+      "en_sencillo": "el dinero da una vuelta por varias cuentas y regresa a la primera",
+      "en_pocas_palabras": "el dinero salió de ella, pasó por varias cuentas y volvió en menos de 4 días",
+      "al_cliente": [
+        "facturas"
+      ],
+      "pregunta": "¿Qué relación tiene con las cuentas por las que pasó el dinero antes de volver?"
+    },
+    "R03": {
+      "id": "FR-03",
+      "que_busca": "Una cuenta recibe dinero y, en menos de 6 h, envía un importe parecido (como mucho un 25 % más o menos) en una moneda distinta de la que recibió.",
+      "por_que": "Cambiar de moneda nada más recibir el dinero hace más difícil seguirle la pista, sobre todo si después sale a otra entidad o a otro país.",
+      "legitimas": "Una empresa que importa o exporta y paga en la moneda de su proveedor; una casa de cambio.",
+      "comprobar": "Si la actividad conocida del cliente justifica operar en esas monedas; quién recibe el dinero y en qué país está su entidad.",
+      "pedir": "La factura o el contrato que justifique el pago en esa moneda.",
+      "indicador": "El catálogo no lo recoge como tal.",
+      "indicador_pendiente": false,
+      "en_sencillo": "cambia de moneda el dinero nada más recibirlo",
+      "en_pocas_palabras": "recibió dinero y en pocas horas lo envió en otra moneda",
+      "al_cliente": [
+        "moneda"
+      ],
+      "pregunta": "¿Su actividad justifica pagar en esa moneda? ¿Hay factura o contrato?"
+    },
+    "R04": {
+      "id": "FR-04",
+      "que_busca": "Una cuenta recibe dinero y, en menos de 6 h, reenvía a una tercera cuenta entre el 90 % y el 105 % de lo que recibió.",
+      "por_que": "El dinero entra y sale casi entero en pocas horas: la cuenta funciona como un lugar de paso y no como una cuenta con actividad propia.",
+      "legitimas": "Una cuenta de tesorería que reparte fondos dentro de un grupo; un intermediario de pagos.",
+      "comprobar": "Si la cuenta tiene más actividad que estos pasos; si quien envía y quien recibe tienen relación entre sí.",
+      "pedir": "La explicación del cliente sobre el origen y el destino del dinero.",
+      "indicador": "Cuenta que solo recibe de terceros.",
+      "indicador_pendiente": true,
+      "en_sencillo": "el dinero entra y sale casi entero en pocas horas",
+      "en_pocas_palabras": "recibió dinero y en pocas horas lo reenvió casi entero a otra cuenta",
+      "al_cliente": [
+        "origen_destino"
+      ],
+      "pregunta": "¿Qué relación tiene con la cuenta que le envía y con la que recibe?"
+    },
+    "R06": {
+      "id": "FR-06",
+      "que_busca": "Una cuenta empieza a recibir de muchas cuentas a la vez: al menos 3 distintas en 24 h y el doble que en las 24 h anteriores, y de la mayoría por primera vez.",
+      "por_que": "Muchos ordenantes nuevos hacia un solo beneficiario, de golpe, es la forma de reunir en un mismo sitio dinero de muchos orígenes.",
+      "legitimas": "Los cobros de clientes de un negocio que empieza o que hace una campaña; una colecta.",
+      "comprobar": "Si son cobros habituales de su negocio; si los ordenantes tienen algo en común (la misma entidad, importes parecidos).",
+      "pedir": "La explicación de la actividad y, si es un negocio, sus facturas.",
+      "indicador": "Muchos ordenantes, un beneficiario.",
+      "indicador_pendiente": true,
+      "en_sencillo": "de golpe recibe dinero de muchas cuentas nuevas",
+      "en_pocas_palabras": "empezó de golpe a recibir dinero de varias cuentas, casi todas nuevas para ella",
+      "al_cliente": [
+        "actividad",
+        "facturas"
+      ],
+      "pregunta": "¿Son clientes de su negocio? ¿Por qué empiezan a pagarle ahora?"
+    },
+    "R07": {
+      "id": "FR-07",
+      "que_busca": "Una cuenta empieza a enviar a muchas cuentas a la vez: al menos 5 distintas en 72 h y el doble que en las 72 h anteriores.",
+      "por_que": "Un solo ordenante que reparte de golpe entre muchos beneficiarios es la forma de dispersar el dinero para que cada parte llame menos la atención.",
+      "legitimas": "El pago de nóminas o de proveedores, sobre todo a fin de mes.",
+      "comprobar": "Si son nóminas o proveedores habituales y por qué ahora; si los importes se parecen entre sí.",
+      "pedir": "La relación de beneficiarios y el motivo de los pagos.",
+      "indicador": "Un ordenante, muchos beneficiarios.",
+      "indicador_pendiente": true,
+      "en_sencillo": "de golpe envía dinero a muchas cuentas",
+      "en_pocas_palabras": "empezó de golpe a enviar dinero a muchas cuentas",
+      "al_cliente": [
+        "beneficiarios"
+      ],
+      "pregunta": "¿Son nóminas o proveedores? ¿Por qué tantos pagos ahora?"
+    },
+    "R08": {
+      "id": "FR-08",
+      "que_busca": "Lo mismo que el abanico de salida (al menos 5 cuentas distintas en 72 h y el doble que en las 72 h anteriores), pero la mayoría de los destinos son nuevos para la cuenta.",
+      "por_que": "Repartir de golpe entre muchos destinos con los que nunca había operado es más raro que pagar a los de siempre: las nóminas y los proveedores suelen repetirse.",
+      "legitimas": "El arranque de una actividad nueva o un cambio de proveedores.",
+      "comprobar": "Quiénes son los destinos nuevos y si tienen relación con el cliente.",
+      "pedir": "La relación de beneficiarios y el motivo de los pagos.",
+      "indicador": "Un ordenante, muchos beneficiarios.",
+      "indicador_pendiente": true,
+      "en_sencillo": "de golpe envía dinero a muchas cuentas nuevas",
+      "en_pocas_palabras": "empezó de golpe a enviar dinero a muchas cuentas, casi todas nuevas para ella",
+      "al_cliente": [
+        "beneficiarios"
+      ],
+      "pregunta": "¿Quiénes son esos destinos nuevos y qué relación tienen con el cliente?"
+    },
+    "R09": {
+      "id": "FR-09",
+      "que_busca": "Una cuenta reparte dinero entre varias y cada una pasa a otra cuenta, en menos de 72 h, un importe parecido (como mucho un 10 % más o menos) al que recibió. Salta cuando lo han hecho al menos 5 intermedias distintas.",
+      "por_que": "Dividir el dinero y volver a juntarlo en otra cuenta rompe el rastro: entre el origen y el destino no hay ninguna transferencia directa.",
+      "legitimas": "Muy pocas; quizá la tesorería de un grupo con muchas filiales.",
+      "comprobar": "Qué relación hay entre la cuenta que reparte y la que reúne; si las cuentas intermedias tienen actividad propia.",
+      "pedir": "La explicación de cada paso.",
+      "indicador": "Combina los dos abanicos: un ordenante con muchos beneficiarios y muchos ordenantes con un beneficiario.",
+      "indicador_pendiente": true,
+      "en_sencillo": "reparte el dinero y otras cuentas lo juntan en una sola",
+      "en_pocas_palabras": "repartió dinero entre varias cuentas que después lo juntaron en otra",
+      "al_cliente": [
+        "origen_destino"
+      ],
+      "pregunta": "¿Qué relación tiene con la cuenta que junta el dinero al final?"
+    },
+    "R10": {
+      "id": "FR-10",
+      "que_busca": "En 72 h, una cuenta recibe de al menos 3 cuentas y paga a al menos 3, y las dos cifras son como poco el doble que en las 72 h anteriores. No salta si en ese plazo trata con más de 50 cuentas, que es lo propio de un centro de pagos.",
+      "por_que": "La cuenta cambia de golpe y pasa a reunir dinero de muchos sitios y a repartirlo enseguida: es el centro de una red de paso.",
+      "legitimas": "Un intermediario de pagos o una plataforma que cobra y paga a la vez.",
+      "comprobar": "Si su actividad conocida explica el cambio; si los que pagan y los que cobran tienen relación.",
+      "pedir": "La explicación de la actividad.",
+      "indicador": "Combina los dos abanicos: muchos ordenantes y muchos beneficiarios.",
+      "indicador_pendiente": true,
+      "en_sencillo": "reúne dinero de muchas cuentas y lo reparte enseguida",
+      "en_pocas_palabras": "pasó de golpe a recibir de varias cuentas y a pagar a otras tantas",
+      "al_cliente": [
+        "actividad",
+        "origen_destino"
+      ],
+      "pregunta": "¿A qué se debe que ahora reciba de tantas cuentas y pague a tantas otras a la vez?"
+    },
+    "R11": {
+      "id": "FR-11",
+      "que_busca": "El dinero da tres saltos seguidos (pasa por cuatro cuentas), cada salto en menos de 6 h desde el anterior, con importes parecidos (como mucho un 10 % más o menos) y siempre hacia una cuenta nueva en la cadena.",
+      "por_que": "Cada salto aleja el dinero de su origen. Que sean tan rápidos y casi por el mismo importe indica que las cuentas solo sirven de paso.",
+      "legitimas": "Pagos en cadena dentro de un grupo de empresas.",
+      "comprobar": "Qué relación tienen las cuentas; si alguna solo hace de paso.",
+      "pedir": "La explicación de cada salto.",
+      "indicador": "Cuentas que solo reciben de terceros, en cada eslabón.",
+      "indicador_pendiente": true,
+      "en_sencillo": "el dinero pasa por una cadena de cuentas, salto a salto",
+      "en_pocas_palabras": "el dinero salió de ella y pasó por una cadena de cuentas en pocas horas",
+      "al_cliente": [
+        "origen_destino"
+      ],
+      "pregunta": "¿Qué relación tiene con las cuentas de la cadena?"
+    },
+    "R13": {
+      "id": "FR-13",
+      "que_busca": "Una cuenta que acaba de hacer saltar R01, R03 o R08 envía, en las 24 h siguientes, dinero a una cuenta a la que nunca había pagado.",
+      "por_que": "No es un patrón conocido. Llama la atención porque la cuenta ya tenía una alerta y, justo después, empieza a pagar a destinos nuevos: puede ser el siguiente paso del mismo movimiento.",
+      "legitimas": "Un pago nuevo que no tiene nada que ver con la alerta anterior.",
+      "comprobar": "Quién recibe el pago; si el importe tiene relación con el de la alerta anterior.",
+      "pedir": "El motivo del pago.",
+      "indicador": "El catálogo no lo recoge como un patrón; responde a revisar toda la actividad del cliente después de una alerta.",
+      "indicador_pendiente": false,
+      "en_sencillo": "después de una alerta empieza a pagar a cuentas nuevas",
+      "en_pocas_palabras": "pagó a una cuenta nueva para ella justo después de otra alerta",
+      "al_cliente": [
+        "beneficiarios"
+      ],
+      "pregunta": "¿Quién es la cuenta que recibe y por qué este pago?"
+    },
+    "R14": {
+      "id": "FR-14",
+      "que_busca": "En 30 h, una cuenta recibe de al menos 3 cuentas, la mitad o más nuevas para ella, y en las últimas 6 h las dos cuentas a las que más paga se llevan entre el 80 % y el 105 % de lo recibido.",
+      "por_que": "La cuenta recoge dinero de muchos ordenantes nuevos y lo pasa casi entero a una o dos cuentas en pocas horas: funciona como un puente.",
+      "legitimas": "Una cuenta de cobros de un negocio que se vacía cada día hacia su cuenta principal.",
+      "comprobar": "Si las cuentas que reciben son del mismo titular; quiénes son los ordenantes nuevos.",
+      "pedir": "La explicación del origen de los cobros y de su destino.",
+      "indicador": "Cuenta puente: recibe de muchos y lo pasa enseguida.",
+      "indicador_pendiente": true,
+      "en_sencillo": "recoge dinero de muchas cuentas y lo pasa casi entero a una o dos",
+      "en_pocas_palabras": "recogió dinero de varias cuentas y lo sacó casi entero en pocas horas",
+      "al_cliente": [
+        "actividad",
+        "origen_destino"
+      ],
+      "pregunta": "¿De dónde viene el dinero que recibe y por qué lo pasa casi entero tan rápido?"
+    }
+  },
+  "combinaciones": [
+    {
+      "id": "R03-R13",
+      "texto": "Primero cambió de moneda el dinero recibido y después empezó a pagar a cuentas nuevas: es la secuencia de alejar el dinero de su origen."
+    },
+    {
+      "id": "PASO-R13",
+      "texto": "El dinero pasó por la cuenta de forma rápida y después salió hacia destinos nuevos."
+    },
+    {
+      "id": "REUNE-DISPERSA",
+      "texto": "La cuenta recogió dinero de muchas cuentas y lo repartió entre muchas otras: reúne y dispersa."
+    },
+    {
+      "id": "R14-R04",
+      "texto": "Recibió de muchos y lo sacó casi entero enseguida: funciona como puente."
+    },
+    {
+      "id": "R09-R10",
+      "texto": "La cuenta reparte y reúne dinero con muchas cuentas a la vez: puede ser el centro de una red."
+    },
+    {
+      "id": "VUELVE",
+      "texto": "Además de las otras alertas, parte del dinero volvió a su origen."
+    }
+  ],
+  "legales": [
+    {
+      "id": "FL-1",
+      "titulo": "Examen especial",
+      "texto": "Hay que examinar con especial atención cualquier hecho u operación que, por su naturaleza, pueda estar relacionado con el blanqueo, sea cual sea su importe, y dejar por escrito el resultado.",
+      "fuente": "Ley 10/2010, artículo 17",
+      "comprobado": "Comprobado en el BOE el 24/11/2026."
+    },
+    {
+      "id": "FL-2",
+      "titulo": "Comunicación al SEPBLAC",
+      "texto": "Si después del examen especial hay indicio o certeza de blanqueo, se comunica al SEPBLAC por iniciativa propia, también si solo fue un intento.",
+      "fuente": "Ley 10/2010, artículo 18",
+      "comprobado": "Comprobado en el BOE el 24/11/2026."
+    },
+    {
+      "id": "FL-3",
+      "titulo": "Abstenerse de ejecutar",
+      "texto": "No se ejecuta la operación de la que hay indicio de blanqueo. Si abstenerse no es posible o dificultaría perseguir a los responsables, se ejecuta y se comunica justo después.",
+      "fuente": "Ley 10/2010, artículo 19",
+      "comprobado": "Comprobado en el BOE el 24/11/2026."
+    },
+    {
+      "id": "FL-4",
+      "titulo": "No revelar",
+      "texto": "Ni al cliente ni a terceros se les puede decir que se ha comunicado información al SEPBLAC o que se está examinando una operación. Al pedir información al cliente, sin decirle por qué.",
+      "fuente": "Ley 10/2010, artículo 24",
+      "comprobado": "Comprobado en el BOE el 24/11/2026."
+    },
+    {
+      "id": "FL-5",
+      "titulo": "Conservar la documentación",
+      "texto": "La documentación del cumplimiento de estas obligaciones se conserva durante diez años.",
+      "fuente": "Ley 10/2010, artículo 25",
+      "comprobado": "Comprobado en el BOE el 24/11/2026."
+    },
+    {
+      "id": "FL-6",
+      "titulo": "Políticas, procedimientos y control interno",
+      "texto": "Hay que aprobar por escrito y aplicar políticas y procedimientos (diligencia debida, conservación, control interno, gestión del riesgo y comunicación) y tener un órgano de control interno con un representante ante el SEPBLAC. En esta pantalla se traduce en que quien propone no decide.",
+      "fuente": "Ley 10/2010, artículos 26 y 26 ter",
+      "comprobado": "Comprobado en el BOE el 24/11/2026."
+    },
+    {
+      "id": "FL-7",
+      "titulo": "Cómo se hace el examen especial",
+      "texto": "El examen especial se hace de forma estructurada y se documenta por fases. La decisión de comunicar la toma de forma motivada y sin demora el representante ante el SEPBLAC. Cada expediente queda en un registro cronológico y se conserva diez años.",
+      "fuente": "Real Decreto 304/2014, artículo 25",
+      "comprobado": "Comprobado en el BOE el 23/11/2026."
+    },
+    {
+      "id": "FL-8",
+      "titulo": "Cuándo se comunica",
+      "texto": "Al acabar el examen especial, la comunicación se hace sin dilación y se toman enseguida medidas para gestionar el riesgo.",
+      "fuente": "Real Decreto 304/2014, artículo 26",
+      "comprobado": "Comprobado en el BOE el 23/11/2026."
+    }
+  ],
+  "glosario": [
+    {
+      "id": "FG-01",
+      "termino": "Alerta",
+      "texto": "El aviso de una regla sobre una transferencia, con la frase que cuenta lo que ha visto y las transferencias que lo justifican."
+    },
+    {
+      "id": "FG-02",
+      "termino": "Caso",
+      "texto": "Todas las alertas de una misma cuenta: la cuenta de la que habla la frase de cada alerta."
+    },
+    {
+      "id": "FG-03",
+      "termino": "Regla aprobada",
+      "texto": "Una regla que encontró más blanqueo que el azar en todos sus exámenes. Las 9 aprobadas deciden el orden de la bandeja."
+    },
+    {
+      "id": "FG-04",
+      "termino": "Regla en observación",
+      "texto": "Una regla con pocas pruebas o con resultados que no se repiten. Sus alertas se enseñan con su motivo, pero no suben un caso: los casos que solo tienen estas alertas van a su propio apartado."
+    },
+    {
+      "id": "FG-05",
+      "termino": "Prioridad (1 de cada X)",
+      "texto": "De cada X transferencias que marcó la mejor regla aprobada del caso en el examen de HI-Large, una era blanqueo. Dice lo fiable que es la regla, no la probabilidad de que este caso sea blanqueo. Alta: menos de 10; media: menos de 100; baja: 100 o más."
+    },
+    {
+      "id": "FG-06",
+      "termino": "Día de la bandeja",
+      "texto": "La pantalla recorre los datos día a día. Cada día la bandeja se ordena solo con las alertas que han llegado hasta ese día, sin saber lo que pasará después."
+    },
+    {
+      "id": "FG-07",
+      "termino": "Examen especial",
+      "texto": "El análisis por escrito que exige la Ley 10/2010 (artículo 17) de una operación que puede estar relacionada con el blanqueo. En la pantalla es el expediente, con sus cuatro apartados."
+    },
+    {
+      "id": "FG-08",
+      "termino": "Seguimiento reforzado",
+      "texto": "La cuenta no se comunica, pero queda vigilada. Si vuelve a hacer saltar una regla, su caso vuelve arriba del todo como reincidente."
+    },
+    {
+      "id": "FG-09",
+      "termino": "Reincidente",
+      "texto": "Un caso cerrado con seguimiento reforzado, o comunicado, cuya cuenta vuelve a hacer saltar una regla. Sale arriba del todo, aparte."
+    },
+    {
+      "id": "FG-10",
+      "termino": "SEPBLAC",
+      "texto": "El Servicio Ejecutivo de la Comisión de Prevención del Blanqueo de Capitales e Infracciones Monetarias, al que se comunican las operaciones con indicio de blanqueo."
+    },
+    {
+      "id": "FG-11",
+      "termino": "Titular",
+      "texto": "El cliente dueño de la cuenta. En los datos es un código; un mismo titular puede tener varias cuentas."
+    },
+    {
+      "id": "FG-12",
+      "termino": "Perfil de la cuenta",
+      "texto": "Lo que hizo la cuenta en los 7 días anteriores a su primera alerta: cuánto envió y recibió, a cuántas cuentas, con qué formas de pago y en qué monedas. Se calcula sin etiquetas."
+    },
+    {
+      "id": "FG-13",
+      "termino": "Cuenta habitual",
+      "texto": "Una de las 5 cuentas a las que más envió la cuenta en los 7 días anteriores a su primera alerta."
+    },
+    {
+      "id": "FG-14",
+      "termino": "Comprobador",
+      "texto": "La parte del asistente que busca cada dato del informe en los hechos del caso. Si un dato no está, el informe no se enseña. Comprueba que el dato existe en el caso, no que esté bien atribuido: por eso lo que concluye el informe lo revisa una persona."
+    },
+    {
+      "id": "FG-15",
+      "termino": "Registro encadenado",
+      "texto": "La lista de todo lo que se hace en la pantalla. Cada línea lleva una huella calculada con su contenido y con la huella anterior: si alguien cambia una línea antigua, la cadena se rompe y se nota."
+    },
+    {
+      "id": "FG-16",
+      "termino": "Espacio",
+      "texto": "Una copia del banco con su día y su trabajo. La demo tiene el suyo y cada persona de la prueba con usuarios, otro, para que no se pisen."
+    }
+  ],
+  "como_se_hace": [
+    "Coge los hechos del caso: sus alertas, las transferencias que las justifican y lo que hacía la cuenta antes.",
+    "Rellena con ellos las plantillas de cada regla, escritas por nosotros. No usa inteligencia artificial: con los mismos hechos sale siempre lo mismo.",
+    "Antes de enseñarlo, busca cada cuenta, importe, fecha y número en los hechos del caso. Si alguno no está, no lo enseña."
+  ],
+  "mensaje_al_cliente": {
+    "asunto": "Actualización de la información de su cuenta",
+    "entrada": "Estimado cliente:\n\nComo parte de la revisión periódica de la información de nuestros clientes, le pedimos que nos haga llegar en los próximos diez días:",
+    "salida": "Si tiene cualquier duda, puede ponerse en contacto con su oficina.\n\nUn saludo.",
+    "aviso": "Antes de enviarlo, comprueba que no dice ni deja entrever que se está examinando su operativa ni que se ha comunicado nada (Ley 10/2010, artículo 24)."
+  },
+  "comunicacion": {
+    "titulo": "Borrador de comunicación por indicio al SEPBLAC",
+    "aviso": "Borrador para pasar al formulario oficial de comunicación por indicio (F19-1). No se envía desde aquí. Los apartados son los que exige el artículo 18.2 de la Ley 10/2010.",
+    "apartados": {
+      "a": "a) Personas que participan en la operación y su papel",
+      "b": "b) Actividad conocida y si se corresponde con la operación",
+      "c": "c) Operaciones vinculadas",
+      "d": "d) Gestiones hechas para investigarla",
+      "e": "e) Circunstancias de las que se infiere el indicio",
+      "f": "f) Otros datos"
+    },
+    "cierre": "No se puede revelar al cliente ni a terceros que se ha comunicado información ni que se ha examinado la operación (Ley 10/2010, artículo 24)."
+  },
+  "documentos_al_cliente": {
+    "actividad": "Una descripción actualizada de su actividad y, si es un negocio, de sus principales clientes y proveedores.",
+    "devolucion": "Si alguna de estas operaciones fue la devolución de un pago o un préstamo, el documento que lo acredite.",
+    "facturas": "Las facturas o los contratos de sus cobros y pagos recientes.",
+    "moneda": "La factura o el contrato de los pagos hechos en otras monedas.",
+    "beneficiarios": "La relación de las personas o empresas a las que ha pagado estos días y el motivo de los pagos.",
+    "origen_destino": "Una breve explicación del origen del dinero recibido y del destino del enviado."
+  }
+}
