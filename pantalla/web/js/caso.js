@@ -173,6 +173,11 @@ function pasoMirar() {
   FG.visitaPagina("caso-1", VISITAS.mirar);
 }
 
+function colorDeLaElegida() {
+  const a = elegida !== null && ficha.alertas.find((x) => x.id === elegida);
+  return a ? FG.familia(a.regla).color : undefined;
+}
+
 function quienEsQuien() {
   const n = ficha.nombres, cuentas = Object.keys(n);
   const lista = leyendaEntera ? cuentas.slice(1) : cuentas.slice(1, 13);
@@ -204,8 +209,9 @@ function tarjetaAlerta(a) {
   const camino = ts.slice(0, 5).map((t) => `<div class="t ${t.papel === "dispara" ? "dispara" : ""}" title="${t.papel === "dispara" ? "La transferencia que hace saltar la alerta" : "Una de las transferencias que la justifican"}">
       <span>${FG.momento(t.fecha_hora)}</span>${FG.nombre(t.origen, n)}<span class="suave">→</span>${FG.nombre(t.destino, n)}<span class="imp">${FG.dinero(t.importe_usd)}</span></div>`).join("");
   return `<div class="alerta ${a.id === elegida ? "elegida" : ""} ${a.vista ? "vista" : ""}" data-id="${a.id}">
-    <div class="arriba"><span class="dibujo-patron">${FG.dibujo(a.regla, 58)}</span>
-      <div><div class="titulo">${FG.esc(FG.corto(a.regla))}</div><div class="hora">${FG.momento(a.momento)} · ${FG.esc(a.regla)}${a.nueva ? ' · <span class="hoy-nuevo">nueva hoy</span>' : ""}</div></div></div>
+    <div class="arriba"><span class="dibujo-patron" style="background: ${FG.familia(a.regla).fondo}">${FG.dibujo(a.regla, 58)}</span>
+      <div><div class="titulo">${FG.esc(FG.corto(a.regla))}</div><div class="hora">${FG.momento(a.momento)} · ${FG.esc(a.regla)}${a.nueva ? ' · <span class="hoy-nuevo">nueva hoy</span>' : ""}</div>
+        <div class="familia"><span class="familia-punto" style="background: ${FG.familia(a.regla).color}"></span>${FG.esc(FG.familia(a.regla).nombre)}</div></div></div>
     ${a.estado_regla === "en observación" ? `<div class="obs-nota">En observación: ${FG.esc(a.motivo_observacion)}</div>` : ""}
     <div class="frase">${FG.conNombres(a.frase, n, conNumeros)}</div>
     ${camino ? `<div class="camino">${camino}${ts.length > 5 ? `<div class="mas">y ${FG.veces(ts.length - 5, "transferencia")} más</div>` : ""}</div>` : ""}
@@ -238,7 +244,7 @@ function pintarVista() {
       document.getElementById("info-punto").innerHTML = `${FG.nombre(cuenta, ficha.nombres)} <span class="cu">${FG.esc(cuenta)}</span> envía ${FG.dinero(sale)} y recibe ${FG.dinero(entra)} en este caso
         ${otro ? ` · tiene su propio caso: <a href="/caso.html?id=${otro.id}">caso ${otro.id}</a> (${FG.esc(FG.textoEstado(otro))})` : ""}
         ${ficha.perfil && ficha.perfil.habituales.includes(cuenta) ? " · era una de sus cuentas habituales" : ""}`;
-    });
+    }, colorDeLaElegida());
   } else if (vista === "crono") {
     FGRed.cronologia(caja, ficha.transferencias, ficha.alertas, caso, elegida);
   } else if (vista === "transferencias") {

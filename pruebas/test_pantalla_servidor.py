@@ -310,3 +310,51 @@ def test_tarjetas_aparte(tmp_path):
         t = c.get("/api/tarjetas").json()
     if t["disponible"]:
         assert t["prueba"]["modelo"] == t["eleccion"]["elegido"] and len(t["ajuste"]) == 13
+
+
+def test_la_puntuacion_del_sus():
+    from pantalla.servidor import prueba
+    assert prueba.puntuacion_sus([3] * 10) == 50
+    assert prueba.puntuacion_sus([5, 1] * 5) == 100 and prueba.puntuacion_sus([1, 5] * 5) == 0
+    assert prueba.puntuacion_sus([3] * 9) is None and prueba.puntuacion_sus([0] * 10) is None
+
+
+def test_la_prueba_con_usuarios(cliente):
+    # Sin aceptar no se empieza; al aceptar, un espacio anónimo y nuevo, como Lucía
+    assert cliente.post("/api/prueba/empezar", json={"acepta": False}).status_code == 400
+    espacio = cliente.post("/api/prueba/empezar", json={"acepta": True}).json()["espacio"]
+    assert espacio.startswith("prueba-") and cliente.get("/api/sesion").json()["usuario"] == "lucia"
+    # La analista de ejemplo no se puede elegir al entrar, pero deja propuestas para la tarea del responsable
+    assert "marta" not in {u["id"] for u in cliente.get("/api/usuarios").json()["usuarios"]}
+    assert cliente.post("/api/sesion", json={"usuario": "marta", "espacio": espacio}).status_code == 400
+    assert cliente.post("/api/prueba/cambiar", json={"usuario": "jorge"}).status_code == 200
+    pendientes = cliente.get("/api/pendientes").json()["pendientes"]
+    assert pendientes and all(p["analista"] == "marta" and p["puede_decidir"] for p in pendientes)
+    # Las tareas quedan apuntadas con su tiempo y su respuesta
+    cliente.post("/api/prueba/evento", json={"tipo": "tarea_empieza", "datos": {"n": 1}})
+    hecha = {"n": 1, "como": "hecha", "respuesta": "Ida y vuelta"}
+    cliente.post("/api/prueba/evento", json={"tipo": "tarea_termina", "datos": hecha})
+    assert cliente.post("/api/prueba/evento", json={"tipo": "cuestionario", "datos": {"sus": [3] * 9}}).status_code == 400
+    cliente.post("/api/prueba/evento", json={"tipo": "cuestionario", "datos": {"sus": [4, 2] * 5, "raro": "No"}})
+    r = cliente.get("/api/prueba/resultados").json()
+    yo = next(p for p in r["personas"] if p["espacio"] == espacio)
+    assert yo["sus"] == 75 and yo["tareas"][0]["respuesta"] == "Ida y vuelta" and yo["tareas"][0]["segundos"] >= 0
+    # Los resultados nunca salen por el túnel
+    assert cliente.get("/api/prueba/resultados", headers={"cf-connecting-ip": "1.2.3.4"}).status_code == 403
+
+
+def test_la_tarea_trampa_solo_en_la_prueba(cliente):
+    from pantalla.servidor import prueba
+    with sqlite3.connect(app.state.ruta) as db:
+        dias = [f[0] for f in db.execute("SELECT DISTINCT dia FROM alertas ORDER BY dia")]
+        db.row_factory = sqlite3.Row
+        trampa = prueba.caso_trampa(db, dias)
+    normal = cliente.post(f"/api/casos/{trampa}/explicar").json()
+    cliente.post("/api/prueba/empezar", json={"acepta": True})
+    cambiado = cliente.post(f"/api/casos/{trampa}/explicar").json()
+    frase = lambda inf: next(s for s in inf["secciones"] if s["id"] == "sencillo")["parrafos"][0]  # noqa: E731
+    if len(normal["leyenda"]) >= 2:
+        assert frase(normal) != frase(cambiado)
+        # El comprobador no lo ve: la cifra existe, solo cambia la cuenta
+        assert cambiado["se_enseña"] and not cambiado["sin_respaldo"]
+        assert any(e["tipo"] == "trampa_vista" for e in cliente.get("/api/prueba").json()["eventos"])

@@ -17,9 +17,9 @@
   --media-borde: #fedf89;
   --baja: #475467;
   --baja-fondo: #f2f4f7;
-  --obs: #6941c6;
-  --obs-fondo: #f4f3ff;
-  --obs-borde: #d9d6fe;
+  --obs: #475467;
+  --obs-fondo: #f8f9fb;
+  --obs-borde: #98a2b3;
   --bien: #067647;
   --bien-fondo: #ecfdf3;
   --bien-borde: #abefc6;
@@ -423,3 +423,23 @@ pre.documento { white-space: pre-wrap; word-break: break-word; font-family: inhe
 .camino .mas { font-size: 12px; color: var(--tinta-3); padding-left: 2px; }
 .quien-es-quien { background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
 .quien-es-quien .leyenda-letras { margin: 8px 0 0; }
+
+/* ---------- Familias de patrones ---------- */
+.patron { background: var(--familia-fondo, #f2f4f7); border-radius: 999px; padding: 1px 10px 1px 4px; color: var(--tinta); }
+.patron.obs { background: #fff; border: 1px dashed var(--obs-borde); }
+.familia-punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.alerta .dibujo-patron { border-radius: 10px; padding: 4px 6px; }
+.alerta .familia { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tinta-3); }
+.red-columnas { font-size: 12px; font-weight: 600; fill: #667085; }
+
+/* ---------- Prueba con usuarios ---------- */
+#panel-prueba { position: fixed; left: 20px; bottom: 20px; width: 340px; z-index: 60; background: #fff; border: 2px solid var(--marca-2);
+  border-radius: 14px; padding: 14px 16px; box-shadow: 0 12px 32px rgba(16, 24, 40, .18); font-size: 14px; }
+#panel-prueba.plegado { width: auto; }
+#panel-prueba p { margin: 8px 0; }
+#panel-prueba textarea { width: 100%; }
+fieldset.sus { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; }
+fieldset.sus legend { font-weight: 600; padding: 0 4px; }
+.escala { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; }
+.escala label { display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 600; flex: 1; cursor: pointer; }
+.escala-extremos { display: flex; justify-content: space-between; font-size: 12px; color: var(--tinta-3); }

@@ -20,7 +20,7 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from pantalla.servidor import base, casos, registro, trabajo
+from pantalla.servidor import base, casos, prueba, registro, trabajo
 from pantalla.servidor.asistente import comprobador, comunicaciones, plantillas
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -64,7 +64,7 @@ def no_permitido(error):
 
 @app.get("/api/usuarios")
 def usuarios():
-    return {"usuarios": [{"id": k, **v} for k, v in trabajo.USUARIOS.items()],
+    return {"usuarios": [{"id": k, **v} for k, v in trabajo.USUARIOS.items() if not v.get("solo_prueba")],
             "pide_codigo": bool(os.environ.get("FRAUDGUARD_CODIGO"))}
 
 
@@ -74,7 +74,7 @@ def entrar(response: Response, request: Request, datos: dict = Body(...), db=Dep
     codigo = os.environ.get("FRAUDGUARD_CODIGO")
     if codigo and datos.get("codigo") != codigo:
         raise HTTPException(403, "El código de acceso no es correcto.")
-    if usuario not in trabajo.USUARIOS:
+    if usuario not in trabajo.USUARIOS or trabajo.USUARIOS[usuario].get("solo_prueba"):
         raise HTTPException(400, "Ese usuario no existe.")
     if not NOMBRE_DE_ESPACIO.match(nombre):
         raise HTTPException(400, "El espacio solo puede tener letras minúsculas sin tilde, números y guiones.")
@@ -159,10 +159,76 @@ def ficha(caso: int, s=Depends(sesion), db=Depends(conexion)):
 
 
 @app.post("/api/casos/{caso}/explicar")
-def explicar(caso: int, s=Depends(sesion), db=Depends(conexion)):
-    informe = plantillas.informe(_ficha(db, s, caso), casos.reglas(db))
+def explicar(caso: int, request: Request, s=Depends(sesion), db=Depends(conexion)):
+    ficha = _ficha(db, s, caso)
+    informe = plantillas.informe(ficha, casos.reglas(db))
     trabajo.informe_pedido(db, s["espacio"], s["dia"], s["usuario"], caso)
+    # La tarea trampa de la prueba con usuarios (RNF8): solo en sus espacios y solo en el primer caso
+    if prueba.es_prueba(s["espacio"]) and caso == prueba.caso_trampa(db, request.app.state.info["dias"]):
+        trampa = prueba.poner_trampa(informe, ficha)
+        if trampa:
+            prueba.apuntar(db, s["espacio"], "trampa_vista", {**trampa, "usuario": s["usuario"]})
     return informe
+
+
+# ---------- Prueba con usuarios ----------
+
+def _poner_sesion(response, usuario, espacio):
+    for clave, valor in (("fg_usuario", usuario), ("fg_espacio", espacio)):
+        response.set_cookie(clave, valor, httponly=True, samesite="lax")
+
+
+@app.post("/api/prueba/empezar")
+def prueba_empezar(response: Response, request: Request, datos: dict = Body(...), db=Depends(conexion)):
+    """Abre un espacio anónimo para una persona, después de aceptar el consentimiento."""
+    codigo = os.environ.get("FRAUDGUARD_CODIGO")
+    if codigo and datos.get("codigo") != codigo:
+        raise HTTPException(403, "El código de acceso no es correcto.")
+    if not datos.get("acepta"):
+        raise HTTPException(400, "Para empezar hay que aceptar participar.")
+    espacio = prueba.nuevo_espacio(db, request.app.state.info["dias"])
+    prueba.apuntar(db, espacio, "consentimiento", {"acepta": True})
+    _poner_sesion(response, "lucia", espacio)
+    return {"espacio": espacio}
+
+
+@app.get("/api/prueba")
+def prueba_estado(s=Depends(sesion), db=Depends(conexion)):
+    if not prueba.es_prueba(s["espacio"]):
+        return {"es_prueba": False}
+    return {"es_prueba": True, "espacio": s["espacio"], "tareas": prueba.TAREAS, "sus": prueba.SUS,
+            "eventos": prueba.eventos(db, s["espacio"])}
+
+
+@app.post("/api/prueba/evento")
+def prueba_evento(datos: dict = Body(...), s=Depends(sesion), db=Depends(conexion)):
+    if not prueba.es_prueba(s["espacio"]):
+        raise HTTPException(409, "Esto solo vale en un espacio de prueba.")
+    tipo, contenido = datos.get("tipo"), datos.get("datos") or {}
+    if tipo not in ("tarea_empieza", "tarea_termina", "cuestionario"):
+        raise HTTPException(400, "Ese apunte no existe.")
+    if tipo == "cuestionario" and prueba.puntuacion_sus(contenido.get("sus") or []) is None:
+        raise HTTPException(400, "Contesta las diez preguntas, de 1 a 5.")
+    prueba.apuntar(db, s["espacio"], tipo, {**contenido, "usuario": s["usuario"]})
+    return {"eventos": prueba.eventos(db, s["espacio"])}
+
+
+@app.post("/api/prueba/cambiar")
+def prueba_cambiar(response: Response, datos: dict = Body(...), s=Depends(sesion)):
+    """En la prueba, la misma persona pasa de Lucía a Jorge (y vuelta) sin salir de su espacio."""
+    if not prueba.es_prueba(s["espacio"]) or datos.get("usuario") not in ("lucia", "jorge"):
+        raise HTTPException(409, "Esto solo vale en un espacio de prueba.")
+    _poner_sesion(response, datos["usuario"], s["espacio"])
+    return {"usuario": datos["usuario"], "espacio": s["espacio"]}
+
+
+@app.get("/api/prueba/resultados")
+def prueba_resultados(request: Request, db=Depends(conexion)):
+    """Solo desde el propio Mac: nunca a través del túnel."""
+    local = request.client and request.client.host in ("127.0.0.1", "::1", "testclient")
+    if not local or any(h.startswith("cf-") for h in request.headers):
+        raise HTTPException(403, "Los resultados solo se ven desde el ordenador de la prueba.")
+    return prueba.resultados(db)
 
 
 def _situacion(db, s, caso, propuestas):

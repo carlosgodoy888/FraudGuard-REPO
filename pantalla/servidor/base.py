@@ -25,6 +25,7 @@ NIVELES = (("alta", 0.1), ("media", 0.01), ("baja", 0.0))
 
 ESQUEMA_PANTALLA = """
 CREATE TABLE IF NOT EXISTS pantalla (clave TEXT PRIMARY KEY, valor TEXT);
+CREATE TABLE IF NOT EXISTS prueba_eventos (id INTEGER PRIMARY KEY, espacio TEXT, momento TEXT, tipo TEXT, datos TEXT);
 CREATE TABLE IF NOT EXISTS orden_dia (
     dia TEXT, caso INTEGER, orden INTEGER, apartado TEXT, prioridad REAL, regla TEXT, distintas INTEGER,
     reglas TEXT, alertas INTEGER, nuevas INTEGER, importe REAL, desde TEXT, hasta TEXT,

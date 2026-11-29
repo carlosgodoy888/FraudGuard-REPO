@@ -45,7 +45,7 @@ const FG = {
   moneda: (m) => FG.monedas[m] || m,
   forma: (f) => FG.formas[f] || f,
   esc: (texto) => String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
-  USUARIOS: { lucia: "Lucía", jorge: "Jorge" },
+  USUARIOS: { lucia: "Lucía", jorge: "Jorge", marta: "Marta" },
   // Las tres salidas de un caso
   OPCIONES: {
     archivar: { titulo: "Archivar sin indicios", texto: "No hay nada raro. El caso se cierra; si la cuenta vuelve a saltar, vuelve a la bandeja como nuevo.",
@@ -78,12 +78,22 @@ const FG = {
     R13: "Pagos nuevos tras una alerta", R14: "Cuenta puente" },
   codigo: (regla) => regla.split(" ")[0],
   corto: (regla) => FG.CORTOS[FG.codigo(regla)] || regla,
+  // Cuatro familias según lo que hace el dinero, cada una con su color
+  FAMILIAS: {
+    vuelta: { nombre: "El dinero vuelve", color: "#0f9f6e", fondo: "#e7f6ef" },
+    paso: { nombre: "El dinero pasa de largo", color: "#6250d6", fondo: "#efedfb" },
+    abanico: { nombre: "El dinero se abre o se junta", color: "#d55181", fondo: "#fbecf2" },
+    contagio: { nombre: "Después de otra alerta", color: "#b77d00", fondo: "#f8f0dc" },
+  },
+  FAMILIA: { R01: "vuelta", R02: "vuelta", R03: "paso", R04: "paso", R11: "paso", R06: "abanico", R07: "abanico",
+    R08: "abanico", R09: "abanico", R10: "abanico", R14: "abanico", R13: "contagio" },
+  familia: (regla) => FG.FAMILIAS[FG.FAMILIA[FG.codigo(regla)]] || { nombre: "", color: "#667085", fondo: "#f2f4f7" },
   // Cada patrón como un dibujo pequeño: puntos (cuentas) y flechas (dinero). c = la cuenta del caso,
   // d = una cuenta nueva para ella, a = una cuenta que ya tenía una alerta.
   DIBUJOS: {
     R01: { p: [[14, 18, "c"], [50, 18]], f: [[0, 1, -9], [1, 0, -9]] },
     R02: { p: [[14, 9, "c"], [50, 9], [50, 27], [14, 27]], f: [[0, 1], [1, 2], [2, 3], [3, 0]] },
-    R03: { p: [[8, 18], [32, 18, "c"], [56, 18]], f: [[0, 1], [1, 2, 0, "#c2410c"]] },
+    R03: { p: [[8, 18], [32, 18, "c"], [56, 18]], f: [[0, 1], [1, 2, 0, true]] },
     R04: { p: [[8, 18], [32, 18, "c"], [56, 18]], f: [[0, 1], [1, 2]] },
     R06: { p: [[10, 6], [10, 18], [10, 30], [52, 18, "c"]], f: [[0, 3], [1, 3], [2, 3]] },
     R07: { p: [[12, 18, "c"], [54, 6], [54, 18], [54, 30]], f: [[0, 1], [0, 2], [0, 3]] },
@@ -95,20 +105,20 @@ const FG = {
     R14: { p: [[8, 6], [8, 18], [8, 30], [32, 18, "c"], [56, 11], [56, 25]], f: [[0, 3], [1, 3], [2, 3], [3, 4], [3, 5]] },
   },
   dibujo(regla, ancho = 54) {
-    const d = FG.DIBUJOS[FG.codigo(regla)];
+    const codigo = FG.codigo(regla), d = FG.DIBUJOS[codigo];
     if (!d) return "";
-    const r = 4;
+    const r = 4, color = FG.familia(regla).color, punta = `url(#fg-punta-${FG.FAMILIA[codigo]})`;
     let svg = `<svg width="${ancho}" height="${Math.round(ancho * 36 / 64)}" viewBox="0 0 64 36" aria-hidden="true">`;
-    for (const [a, b, curva = 0, color = "#667085"] of d.f) {
+    for (const [a, b, curva = 0, guion] of d.f) {
       const [x1, y1] = d.p[a], [x2, y2] = d.p[b];
       const l = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / l, uy = (y2 - y1) / l;
       const sx = x1 + ux * (r + 1), sy = y1 + uy * (r + 1), ex = x2 - ux * (r + 2.5), ey = y2 - uy * (r + 2.5);
       const mx = (sx + ex) / 2 - uy * curva, my = (sy + ey) / 2 + ux * curva;
-      svg += `<path d="M${sx},${sy} Q${mx},${my} ${ex},${ey}" fill="none" stroke="${color}" stroke-width="1.4" marker-end="url(#fg-punta)"/>`;
+      svg += `<path d="M${sx},${sy} Q${mx},${my} ${ex},${ey}" fill="none" stroke="${color}" stroke-width="1.6" ${guion ? 'stroke-dasharray="3 2"' : ""} marker-end="${punta}"/>`;
     }
     for (const [x, y, tipo] of d.p) {
-      const relleno = tipo === "c" ? "#1f3a5f" : "#fff";
-      svg += `<circle cx="${x}" cy="${y}" r="${r}" fill="${relleno}" stroke="#344054" stroke-width="1.3" ${tipo === "d" ? 'stroke-dasharray="2 1.6"' : ""}/>`;
+      const relleno = tipo === "c" || tipo === "a" ? color : "#fff";
+      svg += `<circle cx="${x}" cy="${y}" r="${r}" fill="${relleno}" stroke="${color}" stroke-width="1.4" ${tipo === "d" ? 'stroke-dasharray="2 1.6"' : ""}/>`;
       if (tipo === "a") svg += `<circle cx="${x + 4}" cy="${y - 4}" r="2.6" fill="#d92d20"/>`;
     }
     return svg + "</svg>";
@@ -117,7 +127,8 @@ const FG = {
     const r = reglas && reglas[regla];
     const obs = r && r.estado !== "aprobada";
     const titulo = `${regla} · ${r ? r.titulo : ""}${obs ? " · En observación: " + r.motivo : ""}`;
-    return `<span class="patron ${obs ? "obs" : ""}" title="${FG.esc(titulo)}">${conDibujo ? FG.dibujo(regla, 40) : ""}${FG.esc(FG.corto(regla))}${obs ? " (en observación)" : ""}</span>`;
+    const f = FG.familia(regla);
+    return `<span class="patron ${obs ? "obs" : ""}" title="${FG.esc(titulo + " · " + f.nombre)}" style="--familia: ${f.color}; --familia-fondo: ${f.fondo}">${conDibujo ? FG.dibujo(regla, 40) : ""}${FG.esc(FG.corto(regla))}${obs ? " (en observación)" : ""}</span>`;
   },
   // Las cuentas con su nombre corto en el caso: la suya es "la cuenta" y las demás A, B, C... El número entero sale al
   // pasar el ratón; con numeros = true se enseñan los números.
@@ -204,6 +215,7 @@ const FG = {
       } catch (e) { FG.avisar(e.message, true); }
     };
     try { if (!localStorage.getItem(FG.clave("guia"))) { localStorage.setItem(FG.clave("guia"), "1"); FG.guia(true); } } catch (e) {}
+    if (s.espacio.startsWith("prueba-")) FG.panelPrueba();
     return s;
   },
 
@@ -315,6 +327,54 @@ const FG = {
     pintar();
   },
 
+  // ---------- Prueba con usuarios: el panel de las tareas ----------
+  // Una tarea detrás de otra: se empieza, se termina (con su respuesta si la pide) o se deja. Todo queda apuntado.
+  async panelPrueba() {
+    let estado = await FG.get("/api/prueba");
+    if (!estado.es_prueba) return;
+    let caja = document.getElementById("panel-prueba");
+    if (!caja) { caja = document.createElement("aside"); caja.id = "panel-prueba"; document.body.appendChild(caja); }
+    const apuntar = async (tipo, datos) => { estado.eventos = (await FG.post("/api/prueba/evento", { tipo, datos })).eventos; };
+    const pintar = () => {
+      const terminadas = new Set(estado.eventos.filter((e) => e.tipo === "tarea_termina").map((e) => e.datos.n));
+      const t = estado.tareas.find((x) => !terminadas.has(x.n));
+      const plegado = sessionStorage.getItem("fg_panel_plegado") === "1";
+      if (!t) {
+        caja.innerHTML = `<b>Prueba · tareas terminadas</b><p>Ya solo queda el cuestionario final.</p>
+          <a class="boton principal" href="/prueba.html#cuestionario">Ir al cuestionario</a>`;
+        return;
+      }
+      const empezada = estado.eventos.find((e) => e.tipo === "tarea_empieza" && e.datos.n === t.n);
+      const otroUsuario = t.usuario !== FG.sesion.usuario;
+      caja.className = plegado ? "plegado" : "";
+      caja.innerHTML = `<div class="fila entre"><b>Prueba · tarea ${t.n} de ${estado.tareas.length}</b>
+          <button class="enlace pequeno" id="plegar">${plegado ? "Ver" : "Ocultar"}</button></div>
+        ${plegado ? "" : `<p>${FG.esc(t.texto)}</p>
+        ${!empezada ? (otroUsuario
+          ? `<button class="principal" id="cambiar">Entrar como ${t.usuario === "jorge" ? "Jorge" : "Lucía"} y empezar</button>`
+          : '<button class="principal" id="empezar-tarea">Empezar la tarea</button>')
+        : `${t.respuesta ? '<textarea id="respuesta" rows="3" placeholder="Tu respuesta"></textarea>' : ""}
+          <div class="fila" style="margin-top: 8px"><button class="principal" id="terminar">He terminado</button><button id="dejar">La dejo</button></div>`}`}`;
+      document.getElementById("plegar").onclick = () => { sessionStorage.setItem("fg_panel_plegado", plegado ? "0" : "1"); pintar(); };
+      const en = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
+      en("empezar-tarea", async () => { await apuntar("tarea_empieza", { n: t.n }); if (t.pagina && location.pathname !== t.pagina) location.href = t.pagina; else pintar(); });
+      en("cambiar", async () => {
+        await FG.post("/api/prueba/cambiar", { usuario: t.usuario });
+        await apuntar("tarea_empieza", { n: t.n });
+        location.href = t.pagina || "/hoy.html";
+      });
+      const acabar = async (como) => {
+        const r = document.getElementById("respuesta");
+        if (como === "hecha" && t.respuesta && r && !r.value.trim()) { FG.avisar("Escribe tu respuesta antes de terminar.", true); return; }
+        await apuntar("tarea_termina", { n: t.n, como, respuesta: r ? r.value.trim() : "" });
+        pintar();
+      };
+      en("terminar", () => acabar("hecha"));
+      en("dejar", () => acabar("dejada"));
+    };
+    pintar();
+  },
+
   // ---------- Documentos: copiar y descargar ----------
   documento(d, fichero) {
     return `<div class="documento-caja" data-fichero="${FG.esc(fichero)}">
@@ -347,6 +407,6 @@ const FG = {
 // La punta de flecha de los dibujos, una vez para toda la página
 document.addEventListener("DOMContentLoaded", () => {
   document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
-    <marker id="fg-punta" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
-    <path d="M0,0 L6,3 L0,6 z" fill="#667085"/></marker></defs></svg>`);
+    ${Object.entries(FG.FAMILIAS).map(([k, f]) => `<marker id="fg-punta-${k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4.5"
+      markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="${f.color}"/></marker>`).join("")}</defs></svg>`);
 });

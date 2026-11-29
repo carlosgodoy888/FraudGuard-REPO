@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Prueba</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <main class="entrada" style="max-width: 760px">
+    <div class="tarjeta" id="bienvenida">
+      <h1>Gracias por probar FraudGuard</h1>
+      <p>FraudGuard es una pantalla para revisar alertas de blanqueo de capitales. La estoy probando para mi Trabajo Fin de Grado y quiero saber si se entiende y se usa bien. Se prueba la pantalla, no a ti: no hay respuestas buenas ni malas.</p>
+      <h2>Cómo va a ser</h2>
+      <ol>
+        <li>Vas a hacer de Lucía, analista de un banco, y después de Jorge, su responsable.</li>
+        <li>Abajo a la izquierda te aparecerán seis tareas cortas, una detrás de otra. Pulsa "Empezar la tarea" antes de cada una y "He terminado" al acabarla. Si alguna no te sale, pulsa "La dejo" y sigue.</li>
+        <li>Al final, un cuestionario de diez preguntas y unas pocas preguntas abiertas.</li>
+      </ol>
+      <p class="suave">Son unos 15 minutos. Si te atascas, puedes usar la guía de cada pantalla con el botón "? Guía".</p>
+      <h2>Antes de empezar</h2>
+      <ul class="pequeno">
+        <li>Es voluntaria y anónima: no se te pide ningún dato personal. Se apunta solo lo que haces en la pantalla, el tiempo de cada tarea y tus respuestas.</li>
+        <li>Los datos son simulados (IBM AMLworld): no son de personas ni de cuentas reales.</li>
+        <li>Puedes dejarla cuando quieras, sin dar explicaciones.</li>
+        <li>Los resultados se usarán, sin nada que te identifique, en la memoria del trabajo. Al final te cuento todo lo que se ha medido.</li>
+      </ul>
+      <label class="fila" style="gap: 10px; margin: 14px 0"><input type="checkbox" id="acepto"> He leído lo anterior y quiero participar</label>
+      <div id="campo-codigo" style="display: none"><label for="codigo">Código de acceso</label><input id="codigo" autocomplete="off" placeholder="El que te han pasado con el enlace"></div>
+      <button class="principal grande" id="empezar" disabled style="margin-top: 12px">Empezar la prueba</button>
+      <p class="pequeno" id="error" style="color: var(--alta)"></p>
+    </div>
+
+    <div class="tarjeta" id="cuestionario" style="display: none">
+      <h1>Ya casi está: el cuestionario</h1>
+      <p>Para cada frase, marca cuánto estás de acuerdo, de 1 (totalmente en desacuerdo) a 5 (totalmente de acuerdo). Contesta todas, con lo primero que pienses. "El sistema" es la pantalla que acabas de usar.</p>
+      <div id="preguntas-sus"></div>
+      <h2>Unas preguntas abiertas</h2>
+      <label for="facil">¿Qué te ha resultado más fácil?</label><textarea id="facil" rows="2"></textarea>
+      <label for="dificil">¿Qué te ha costado más?</label><textarea id="dificil" rows="2"></textarea>
+      <label for="raro">¿Has visto en algún informe del asistente algún dato que no cuadrara con las alertas o con las transferencias? Si es así, ¿cuál?</label><textarea id="raro" rows="2"></textarea>
+      <label for="cambiaria">¿Qué cambiarías?</label><textarea id="cambiaria" rows="2"></textarea>
+      <button class="principal grande" id="enviar" style="margin-top: 14px">Enviar</button>
+      <p class="pequeno" id="error-sus" style="color: var(--alta)"></p>
+    </div>
+
+    <div class="tarjeta" id="gracias" style="display: none">
+      <h1>¡Muchas gracias!</h1>
+      <p>Esto es todo lo que se ha medido: cuánto has tardado en cada tarea, si la has terminado, tus respuestas y el cuestionario, que da una puntuación de usabilidad de 0 a 100.</p>
+      <p><b>Una cosa más:</b> en el informe del asistente del primer caso había un dato cambiado a propósito. Una cifra real aparecía con la cuenta equivocada. El asistente comprueba que cada cifra está en los hechos del caso, pero no puede ver ese error, porque la cifra existe. Sirve para saber si las personas comprueban lo que leen o se fían sin mirar. Si no lo has visto, es normal: es justo lo que se quiere medir para mejorar la pantalla.</p>
+      <p class="suave">Si quieres, ya puedes cerrar esta pestaña.</p>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    (async () => {
+      const u = await FG.get("/api/usuarios");
+      if (u.pide_codigo) document.getElementById("campo-codigo").style.display = "block";
+      const acepto = document.getElementById("acepto"), empezar = document.getElementById("empezar");
+      acepto.onchange = () => (empezar.disabled = !acepto.checked);
+      empezar.onclick = async () => {
+        try {
+          await FG.post("/api/prueba/empezar", { acepta: acepto.checked, codigo: document.getElementById("codigo").value.trim() });
+          location.href = "/hoy.html";
+        } catch (e) { document.getElementById("error").textContent = e.message; }
+      };
+      if (location.hash !== "#cuestionario") return;
+      document.getElementById("bienvenida").style.display = "none";
+      let estado;
+      try { estado = await FG.get("/api/prueba"); } catch (e) { location.hash = ""; location.reload(); return; }
+      if (!estado.es_prueba) { location.href = "/hoy.html"; return; }
+      document.getElementById("cuestionario").style.display = "block";
+      document.getElementById("preguntas-sus").innerHTML = estado.sus.map((p, i) => `<fieldset class="sus">
+        <legend>${i + 1}. ${FG.esc(p)}</legend>
+        <div class="escala">${[1, 2, 3, 4, 5].map((v) => `<label><input type="radio" name="sus${i}" value="${v}"> ${v}</label>`).join("")}</div>
+        <div class="escala-extremos"><span>Totalmente en desacuerdo</span><span>Totalmente de acuerdo</span></div></fieldset>`).join("");
+      document.getElementById("enviar").onclick = async () => {
+        const sus = estado.sus.map((p, i) => Number((document.querySelector(`input[name="sus${i}"]:checked`) || {}).value || 0));
+        if (sus.some((v) => !v)) { document.getElementById("error-sus").textContent = "Falta alguna de las diez frases por contestar."; return; }
+        const texto = (x) => document.getElementById(x).value.trim();
+        try {
+          await FG.post("/api/prueba/evento", { tipo: "cuestionario", datos: { sus, facil: texto("facil"), dificil: texto("dificil"), raro: texto("raro"), cambiaria: texto("cambiaria") } });
+          document.getElementById("cuestionario").style.display = "none";
+          document.getElementById("gracias").style.display = "block";
+          window.scrollTo(0, 0);
+        } catch (e) { document.getElementById("error-sus").textContent = e.message; }
+      };
+    })();
+  </script>
+</body>
+</html>

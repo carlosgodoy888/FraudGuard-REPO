@@ -15,7 +15,8 @@ from pantalla.servidor import registro
 from pantalla.servidor.casos import RESULTADOS
 
 USUARIOS = {"lucia": {"nombre": "Lucía", "papel": "analista"},
-            "jorge": {"nombre": "Jorge", "papel": "responsable"}}
+            "jorge": {"nombre": "Jorge", "papel": "responsable"},
+            "marta": {"nombre": "Marta", "papel": "analista", "solo_prueba": True}}
 APARTADOS = ("hechos", "coherencia", "informacion", "conclusion")
 
 

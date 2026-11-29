@@ -16,83 +16,110 @@ const FGRed = {
 
   tipo(f, caso) { return f.origen === caso ? "sale" : f.destino === caso ? "entra" : "otras"; },
 
-  // Coloca las cuentas en anillos: la del caso en el centro, sus contrapartes alrededor y las demás fuera
-  colocar(puntos, flechas, ancho, alto) {
-    const cx = ancho / 2, cy = alto / 2;
-    const radios = [0, Math.min(cx, cy) * 0.52, Math.min(cx, cy) * 0.8, Math.min(cx, cy) * 0.93];
-    const pos = {};
-    const vecinas = {};
-    flechas.forEach((f) => {
-      (vecinas[f.origen] = vecinas[f.origen] || new Set()).add(f.destino);
-      (vecinas[f.destino] = vecinas[f.destino] || new Set()).add(f.origen);
+  // Coloca las cuentas por columnas, de izquierda a derecha: en el centro la del caso, a la izquierda las que le
+  // envían (y las que envían a esas) y a la derecha las que reciben. Una cuenta que envía y recibe sale en los dos lados.
+  columnas(red, caso) {
+    const adelante = {}, atras = {};
+    red.flechas.forEach((f) => {
+      (adelante[f.origen] = adelante[f.origen] || []).push(f.destino);
+      (atras[f.destino] = atras[f.destino] || []).push(f.origen);
     });
-    const anillos = {};
-    puntos.forEach((p) => (anillos[Math.min(p.distancia, 3)] = anillos[Math.min(p.distancia, 3)] || []).push(p));
-    for (const d of [0, 1, 2, 3]) {
-      const lista = anillos[d] || [];
-      if (d === 0) { lista.forEach((p) => (pos[p.cuenta] = { x: cx, y: cy, angulo: 0 })); continue; }
-      // Cada cuenta prefiere el ángulo medio de sus vecinas ya colocadas
-      lista.forEach((p) => {
-        const dentro = [...(vecinas[p.cuenta] || [])].filter((v) => pos[v] && v !== puntos.find((q) => q.es_el_caso)?.cuenta);
-        if (dentro.length) {
-          const sx = dentro.reduce((s, v) => s + Math.cos(pos[v].angulo), 0), sy = dentro.reduce((s, v) => s + Math.sin(pos[v].angulo), 0);
-          p._angulo = Math.atan2(sy, sx);
-        } else p._angulo = null;
-      });
-      lista.sort((a, b) => (a._angulo ?? 9) - (b._angulo ?? 9) || a.cuenta.localeCompare(b.cuenta));
-      const inicio = lista.length && lista[0]._angulo !== null ? lista[0]._angulo : 0;
-      lista.forEach((p, i) => {
-        const angulo = inicio + (2 * Math.PI * i) / lista.length;
-        pos[p.cuenta] = { x: cx + radios[d] * Math.cos(angulo), y: cy + radios[d] * Math.sin(angulo), angulo };
-      });
-    }
-    return pos;
+    const recorrer = (vecinas) => {
+      const nivel = { [caso]: 0 };
+      let frontera = [caso];
+      for (let d = 1; d <= 3 && frontera.length; d++) {
+        const siguiente = [];
+        frontera.forEach((c) => (vecinas[c] || []).forEach((v) => { if (nivel[v] === undefined) { nivel[v] = d; siguiente.push(v); } }));
+        frontera = siguiente;
+      }
+      delete nivel[caso];
+      return nivel;
+    };
+    return { derecha: recorrer(adelante), izquierda: recorrer(atras) };
   },
 
-  dibujar(caja, red, caso, alerta, alPulsar) {
-    const ancho = 760, alto = 540, muchas = red.puntos.length > 25;
-    const pos = FGRed.colocar(red.puntos, red.flechas, ancho, alto);
+  dibujar(caja, red, caso, alerta, alPulsar, colorAlerta = "#2e6fbf") {
+    const { derecha, izquierda } = FGRed.columnas(red, caso);
+    const nombre = (c) => (FGRed.nombres && FGRed.nombres[c]) || c;
+    const orden = (a, b) => { const x = nombre(a), y = nombre(b); return x.length - y.length || x.localeCompare(y); };
+    // Cada aparición de una cuenta: su lado (-1 izquierda, 1 derecha) y su columna
+    const sitios = {};
+    red.puntos.forEach((p) => {
+      if (p.es_el_caso) return;
+      if (izquierda[p.cuenta]) sitios[p.cuenta + "|i"] = { cuenta: p.cuenta, col: -izquierda[p.cuenta] };
+      if (derecha[p.cuenta]) sitios[p.cuenta + "|d"] = { cuenta: p.cuenta, col: derecha[p.cuenta] };
+      if (!izquierda[p.cuenta] && !derecha[p.cuenta]) sitios[p.cuenta + "|d"] = { cuenta: p.cuenta, col: 3 };
+    });
+    const porColumna = {};
+    Object.entries(sitios).forEach(([k, s]) => (porColumna[s.col] = porColumna[s.col] || []).push(k));
+    const cols = Object.keys(porColumna).map(Number);
+    const masLlena = Math.max(1, ...Object.values(porColumna).map((l) => l.length));
+    const ancho = 760, alto = Math.min(1200, Math.max(420, 90 + masLlena * 30)), centro = ancho / 2;
+    const paso = Math.min(150, (ancho / 2 - 50) / Math.max(1, ...cols.map(Math.abs)));
+    const pos = { [caso + "|c"]: { x: centro, y: (alto + 30) / 2 } };
+    Object.entries(porColumna).forEach(([col, lista]) => {
+      lista.sort((a, b) => orden(sitios[a].cuenta, sitios[b].cuenta));
+      const hueco = (alto - 70) / lista.length;
+      lista.forEach((k, i) => (pos[k] = { x: centro + Number(col) * paso, y: 50 + hueco * (i + 0.5) }));
+    });
+    // Por dónde se dibuja cada flecha: hacia la derecha si el dinero se aleja de la cuenta, hacia ella si se acerca
+    const sitio = (c, lado) => (c === caso ? caso + "|c" : pos[c + "|" + lado] ? c + "|" + lado : pos[c + "|d"] ? c + "|d" : c + "|i");
+    const tramo = (f) => {
+      if (f.destino === caso) return [sitio(f.origen, "i"), caso + "|c"];
+      if (f.origen === caso) return [caso + "|c", sitio(f.destino, "d")];
+      if (derecha[f.origen] && derecha[f.destino] === derecha[f.origen] + 1) return [f.origen + "|d", f.destino + "|d"];
+      if (izquierda[f.destino] && izquierda[f.origen] === izquierda[f.destino] + 1) return [f.origen + "|i", f.destino + "|i"];
+      return [sitio(f.origen, "d"), sitio(f.destino, "d")];
+    };
     const enAlerta = (f) => alerta !== null && f.alertas.includes(alerta);
-    const cuentasAlerta = new Set(red.flechas.filter(enAlerta).flatMap((f) => [f.origen, f.destino]));
-    const pares = new Set(red.flechas.map((f) => f.origen + ">" + f.destino));
-    const grosor = (x) => Math.min(7, 1 + 1.6 * Math.log10(1 + x / 500));
-    let svg = `<svg class="lienzo" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Red de cuentas del caso">
-      <defs>${Object.entries(FGRed.colores).map(([k, c]) => `<marker id="punta-${k}" viewBox="0 0 10 10" refX="9" refY="5"
-        markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("")}</defs>`;
+    const enCamino = new Set();
+    red.flechas.filter(enAlerta).forEach((f) => tramo(f).forEach((k) => enCamino.add(k)));
+    const grosor = (x) => Math.min(7, 1.2 + 1.6 * Math.log10(1 + x / 500));
+    let svg = `<svg class="lienzo" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Red del dinero del caso: a la izquierda las cuentas que le envían y a la derecha las que reciben">
+      <defs>${Object.entries({ ...FGRed.colores, alerta: colorAlerta }).map(([k, c]) => `<marker id="punta-${k}" viewBox="0 0 10 10" refX="9" refY="5"
+        markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("")}</defs>
+      <text class="red-columnas" x="${centro - paso}" y="22" text-anchor="middle">${cols.some((c) => c < 0) ? "Le envían" : ""}</text>
+      <text class="red-columnas" x="${centro}" y="22" text-anchor="middle">La cuenta del caso</text>
+      <text class="red-columnas" x="${centro + paso}" y="22" text-anchor="middle">${cols.some((c) => c > 0) ? "Recibe" : ""}</text>`;
     const ordenadas = [...red.flechas].sort((a, b) => enAlerta(a) - enAlerta(b));
     for (const f of ordenadas) {
-      const a = pos[f.origen], b = pos[f.destino];
+      const [ka, kb] = tramo(f), a = pos[ka], b = pos[kb];
       if (!a || !b) continue;
-      const t = FGRed.tipo(f, caso);
-      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
-      const curva = pares.has(f.destino + ">" + f.origen) ? 26 : 8;
-      const mx = (a.x + b.x) / 2 - (dy / l) * curva, my = (a.y + b.y) / 2 + (dx / l) * curva;
-      const rb = b === pos[caso] ? 16 : 10;
-      const ex = b.x - (dx / l) * rb, ey = b.y - (dy / l) * rb;
-      const tenue = alerta !== null && !enAlerta(f);
-      svg += `<path d="M${a.x},${a.y} Q${mx},${my} ${ex},${ey}" fill="none" stroke="${FGRed.colores[t]}"
-        stroke-width="${grosor(f.importe) + (enAlerta(f) ? 1.5 : 0)}" opacity="${tenue ? 0.12 : 0.85}" marker-end="url(#punta-${t})">
-        <title>${f.origen} → ${f.destino}: ${FG.veces(f.n, "transferencia")}, ${FG.dinero(f.importe)}</title></path>`;
+      const t = FGRed.tipo(f, caso), marcada = enAlerta(f), tenue = alerta !== null && !marcada;
+      const rb = kb === caso + "|c" ? 24 : 14, ra = ka === caso + "|c" ? 24 : 14;
+      const sentido = b.x >= a.x ? 1 : -1;
+      let d;
+      if (Math.abs(b.x - a.x) < 1) {
+        const sale = a.x + 16, curva = a.x + 60;
+        d = `M${sale},${a.y} C${curva},${a.y} ${curva},${b.y} ${b.x + rb},${b.y}`;
+      } else {
+        const x1 = a.x + sentido * ra, x2 = b.x - sentido * rb, mx = (x1 + x2) / 2;
+        d = `M${x1},${a.y} C${mx},${a.y} ${mx},${b.y} ${x2},${b.y}`;
+      }
+      svg += `<path d="${d}" fill="none" stroke="${marcada ? colorAlerta : FGRed.colores[t]}" stroke-width="${grosor(f.importe) + (marcada ? 1.5 : 0)}"
+        opacity="${tenue ? 0.12 : 0.85}" marker-end="url(#punta-${marcada ? "alerta" : t})">
+        <title>${nombre(f.origen)} → ${nombre(f.destino)}: ${FG.veces(f.n, "transferencia")}, ${FG.dinero(f.importe)}</title></path>`;
     }
-    for (const p of red.puntos) {
-      const q = pos[p.cuenta];
-      const tenue = alerta !== null && !cuentasAlerta.has(p.cuenta) && !p.es_el_caso;
-      const r = p.es_el_caso ? 14 : 8;
-      const ty = p.es_el_caso ? q.y - r - 8 : q.y + r + 14;
-      svg += `<g class="punto" data-cuenta="${p.cuenta}" style="cursor: pointer" opacity="${tenue ? 0.25 : 1}">
-        <circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${p.es_el_caso ? FGRed.colores.caso : "#fff"}" stroke="${FGRed.colores.caso}" stroke-width="1.5"/>
-        <text x="${q.x}" y="${ty}" font-size="${muchas ? 10 : 12}" font-weight="${p.es_el_caso ? 700 : 400}" text-anchor="middle" fill="#344054"
-          paint-order="stroke" stroke="#fcfcfd" stroke-width="4">${FG.esc(FGRed.etiqueta(p, muchas))}</text>
-        <title>${p.cuenta}${p.importe !== null ? " · mueve " + FG.dinero(p.importe) + " en este caso" : " · la cuenta del caso"}</title></g>`;
+    const muchas = masLlena > 24;
+    for (const [k, q] of Object.entries(pos)) {
+      const cuenta = k.split("|")[0], esCaso = cuenta === caso;
+      const tenue = alerta !== null && !esCaso && !enCamino.has(k);
+      const n = esCaso ? "la cuenta" : nombre(cuenta), r = esCaso ? 24 : muchas ? 11 : 14;
+      svg += `<g class="punto" data-cuenta="${FG.esc(cuenta)}" style="cursor: pointer" opacity="${tenue ? 0.25 : 1}">
+        <circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${esCaso ? FGRed.colores.caso : "#fff"}" stroke="${!esCaso && enCamino.has(k) ? colorAlerta : esCaso ? FGRed.colores.caso : "#98a2b3"}" stroke-width="${enCamino.has(k) && !esCaso ? 2.5 : 1.5}"/>
+        <text x="${q.x}" y="${q.y + (esCaso ? 4 : 4.5)}" font-size="${esCaso ? 11 : muchas ? 10 : 12.5}" font-weight="700" text-anchor="middle" fill="${esCaso ? "#fff" : "#101828"}">${FG.esc(n.length > 4 && !esCaso ? n.slice(-4) : n)}</text>
+        <title>${FG.esc(n)}: ${FG.esc(cuenta)}${esCaso ? " · la cuenta del caso" : ""}</title></g>`;
     }
     svg += "</svg>";
     caja.innerHTML = `<div class="leyenda">
-        <span><i style="background:${FGRed.colores.entra}"></i>Entra en la cuenta del caso</span>
-        <span><i style="background:${FGRed.colores.sale}"></i>Sale de la cuenta del caso</span>
+        <span>A la izquierda, las que le envían; a la derecha, las que reciben.</span>
+        <span><i style="background:${FGRed.colores.entra}"></i>Entra</span>
+        <span><i style="background:${FGRed.colores.sale}"></i>Sale</span>
         <span><i style="background:${FGRed.colores.otras}"></i>Entre otras cuentas</span>
+        ${alerta !== null ? `<span><i style="background:${colorAlerta}"></i>La alerta elegida</span>` : ""}
         <span>El grosor crece con el importe.</span>
         ${red.sin_dibujar ? `<span><b>${FG.numero(red.sin_dibujar)} cuentas más</b> no se dibujan: solo las ${red.puntos.length} que más mueven.</span>` : ""}
-      </div>${svg}<div class="info-punto" id="info-punto">${alerta !== null ? "Resaltado el camino de la alerta elegida." : "Pulsa una cuenta para ver qué mueve con la del caso."}</div>`;
+      </div>${svg}<div class="info-punto" id="info-punto">${alerta !== null ? "En color, el camino de la alerta elegida. Una cuenta que envía y recibe sale a los dos lados." : "Pulsa una alerta para ver su camino, o una cuenta para ver qué mueve con la del caso."}</div>`;
     caja.querySelectorAll("g.punto").forEach((g) => g.onclick = () => alPulsar && alPulsar(g.dataset.cuenta));
   },
 

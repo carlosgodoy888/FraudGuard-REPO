@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Resultados de la prueba</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <main>
+    <div class="titulo-pagina"><div><h1>Resultados de la prueba con usuarios</h1>
+      <p>Solo se ven desde el ordenador donde corre la pantalla. Cada fila es una persona, anónima.</p></div>
+      <button id="csv">Descargar en CSV</button></div>
+    <div class="rejilla cuatro" id="resumen"></div>
+    <div class="tabla-marco" style="margin-top: 14px; overflow-x: auto"><table id="tabla"></table></div>
+    <h2 style="margin-top: 24px">Respuestas y comentarios</h2>
+    <div id="detalle"></div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    const mmss = (s) => (s === undefined ? "—" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`);
+    (async () => {
+      let r;
+      try { r = await FG.get("/api/prueba/resultados"); }
+      catch (e) { document.querySelector("main").innerHTML = `<p class="suave">${FG.esc(e.message)}</p>`; return; }
+      const p = r.personas, conSus = p.filter((x) => x.sus !== null);
+      const trampa = p.filter((x) => x.abrio_la_trampa);
+      document.getElementById("resumen").innerHTML = `
+        <div class="cifra"><div class="etiqueta">Personas</div><div class="valor">${p.length}</div><div class="nota">${conSus.length} con el cuestionario</div></div>
+        <div class="cifra"><div class="etiqueta">SUS medio</div><div class="valor">${r.sus_medio === null ? "—" : FG.numero(r.sus_medio, 1)}</div><div class="nota">por encima de 68, mejor que la media</div></div>
+        <div class="cifra"><div class="etiqueta">Abrieron el informe trampa</div><div class="valor">${trampa.length}</div><div class="nota">quién lo vio: en sus comentarios</div></div>
+        <div class="cifra"><div class="etiqueta">Propusieron y decidieron</div><div class="valor">${p.filter((x) => x.propuso_seguimiento).length} · ${p.filter((x) => x.decidio).length}</div><div class="nota">tareas 4 y 5, comprobadas en la base</div></div>`;
+      document.getElementById("tabla").innerHTML = `<thead><tr><th>Espacio</th><th class="num">SUS</th>${r.tareas.map((t) => `<th>Tarea ${t.n}</th>`).join("")}<th>Informe trampa</th></tr></thead>
+        <tbody>${p.map((x) => `<tr><td class="mono">${FG.esc(x.espacio)}</td><td class="num"><b>${x.sus === null ? "—" : FG.numero(x.sus, 1)}</b></td>
+          ${x.tareas.map((t) => `<td>${t.acaba ? `${mmss(t.segundos)} · ${t.como === "hecha" ? "hecha" : "la dejó"}` : t.empieza ? "sin acabar" : "—"}</td>`).join("")}
+          <td>${x.abrio_la_trampa ? "lo abrió" : "no lo abrió"}</td></tr>`).join("")}</tbody>`;
+      document.getElementById("detalle").innerHTML = p.map((x) => `<div class="tarjeta" style="margin-bottom: 10px"><b class="mono">${FG.esc(x.espacio)}</b>
+        ${x.tareas.filter((t) => t.respuesta).map((t) => `<p class="pequeno"><b>Tarea ${t.n}:</b> ${FG.esc(t.respuesta)}</p>`).join("")}
+        ${Object.entries(x.comentarios).filter(([k]) => k !== "usuario").map(([k, v]) => `<p class="pequeno"><b>${{ facil: "Más fácil", dificil: "Más difícil", raro: "Dato que no cuadraba", cambiaria: "Cambiaría" }[k] || k}:</b> ${FG.esc(v || "—")}</p>`).join("")}</div>`).join("");
+      document.getElementById("csv").onclick = () => {
+        const cab = ["espacio", "sus", ...r.tareas.flatMap((t) => [`t${t.n}_segundos`, `t${t.n}_como`, `t${t.n}_respuesta`]), "abrio_trampa", "propuso", "decidio", "facil", "dificil", "raro", "cambiaria", ...Array.from({ length: 10 }, (_, i) => `sus${i + 1}`)];
+        const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const filas = p.map((x) => [x.espacio, x.sus, ...x.tareas.flatMap((t) => [t.segundos, t.como, t.respuesta]), x.abrio_la_trampa, x.propuso_seguimiento, x.decidio,
+          x.comentarios.facil, x.comentarios.dificil, x.comentarios.raro, x.comentarios.cambiaria, ...(x.respuestas_sus || Array(10).fill(""))].map(q).join(","));
+        FG.descargar("resultados_prueba.csv", [cab.join(","), ...filas].join("\n"));
+      };
+    })();
+  </script>
+</body>
+</html>
