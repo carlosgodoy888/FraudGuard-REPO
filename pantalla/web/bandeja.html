@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Bandeja</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <div id="cabecera"></div>
+  <main>
+    <div class="titulo-pagina">
+      <div><h1>Bandeja de casos</h1><p id="resumen-dia">Los casos de hoy, del que más merece mirarse al que menos. Pulsa uno para estudiarlo.</p></div>
+    </div>
+    <div id="reincidentes"></div>
+    <div class="pestanas" id="estados"></div>
+    <div class="fila entre" style="margin-bottom: 12px">
+      <div class="fila">
+        <div class="segmentado" id="f-prioridad">
+          <button data-v="">Todas</button><button data-v="alta">Alta</button><button data-v="media">Media</button><button data-v="baja">Baja</button>
+        </div>
+        <select id="f-regla" title="Patrón"><option value="">Cualquier patrón</option></select>
+        <input type="text" id="f-cuenta" placeholder="Buscar una cuenta" style="width: 210px">
+      </div>
+      <div class="fila"><span class="suave pequeno" id="total"></span><button id="ver-observacion" class="pequeno"></button></div>
+    </div>
+    <div class="tabla-marco">
+      <table>
+        <thead><tr>
+          <th class="num">N.º</th><th>Prioridad</th><th>Cuenta</th><th>Qué ha pasado</th><th class="num">Alertas</th>
+          <th class="num">Dinero implicado</th><th>Estado</th><th></th>
+        </tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+    <div class="paginas">
+      <button id="anterior">← Anterior</button><span id="pagina" class="suave"></span><button id="siguiente">Siguiente →</button>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/bandeja.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Entrada</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <main class="entrada">
+    <div class="tarjeta" style="padding: 28px 30px">
+      <div class="fila" style="gap: 12px; margin-bottom: 6px"><span class="escudo" style="width: 40px; height: 40px; border-radius: 10px; background: var(--marca); color: #fff; display: grid; place-items: center; font-weight: 800">FG</span><h1 style="margin: 0">FraudGuard</h1></div>
+      <p class="suave">La mesa de trabajo de prevención del blanqueo en un banco: los casos, ordenados por lo que más merece mirarse; cada alerta, con sus hechos; y un asistente que los ordena. La decisión siempre la toma una persona.</p>
+      <h2 style="margin-top: 18px">¿Quién eres?</h2>
+      <div class="usuarios" id="usuarios"></div>
+      <div class="campo">
+        <label for="espacio">Espacio de trabajo</label>
+        <div class="ayuda">Una copia del banco con su día y su trabajo. Para la demo, "demo"; en la prueba con usuarios, el que te digan.</div>
+        <input type="text" id="espacio" value="demo" maxlength="30" style="width: 100%">
+      </div>
+      <div class="campo oculto" id="bloque-codigo">
+        <label for="codigo">Código de acceso</label>
+        <input type="password" id="codigo" style="width: 100%">
+      </div>
+      <div class="fila entre">
+        <a href="/ayuda.html">Cómo funciona</a>
+        <button class="principal grande" id="entrar" disabled>Entrar</button>
+      </div>
+    </div>
+    <p class="pequeno suave" style="margin-top: 14px; text-align: center">Prototipo del Trabajo Fin de Grado. Datos simulados de IBM, sin ninguna etiqueta: la pantalla nunca sabe qué transferencias son blanqueo.</p>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    let elegido = null;
+    const parametros = new URLSearchParams(location.search);
+    if (parametros.get("espacio")) document.getElementById("espacio").value = parametros.get("espacio");
+    (async () => {
+      const r = await FG.get("/api/usuarios");
+      if (r.pide_codigo) document.getElementById("bloque-codigo").classList.remove("oculto");
+      const caja = document.getElementById("usuarios");
+      caja.innerHTML = r.usuarios.map((u) => `
+        <button class="usuario" data-id="${u.id}"><span class="avatar">${FG.esc(u.nombre[0])}</span><span><b>${FG.esc(u.nombre)}</b>
+          <span>${u.papel === "analista" ? "Analista: estudia los casos y propone" : "Responsable: aprueba o devuelve"}</span></span></button>`).join("");
+      caja.querySelectorAll(".usuario").forEach((b) => b.onclick = () => {
+        caja.querySelectorAll(".usuario").forEach((x) => x.classList.remove("elegido"));
+        b.classList.add("elegido");
+        elegido = b.dataset.id;
+        document.getElementById("entrar").disabled = false;
+      });
+    })();
+    document.getElementById("entrar").onclick = async () => {
+      try {
+        await FG.post("/api/sesion", { usuario: elegido, espacio: document.getElementById("espacio").value,
+                                       codigo: document.getElementById("codigo").value });
+        location.href = elegido === "jorge" ? "/pendientes.html" : "/hoy.html";
+      } catch (e) { FG.avisar(e.message, true); }
+    };
+  </script>
+</body>
+</html>

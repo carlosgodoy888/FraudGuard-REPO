@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Hoy</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <div id="cabecera"></div>
+  <main>
+    <div class="titulo-pagina">
+      <div><h1 id="titulo">Hoy en el banco</h1><p id="subtitulo"></p></div>
+      <a class="boton principal grande" href="/bandeja.html">Ir a la bandeja →</a>
+    </div>
+    <div id="vuelven"></div>
+    <div class="rejilla cuatro" id="cifras"></div>
+    <div class="rejilla dos" style="margin-top: 14px">
+      <div class="tarjeta">
+        <h2>Alertas que han llegado cada día</h2>
+        <p class="pequeno suave">Los días que faltan aparecen vacíos: la pantalla no sabe lo que va a pasar.</p>
+        <div class="barras" id="barras"></div>
+        <div class="ejes" id="ejes"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Los casos de hoy, por prioridad</h2>
+        <p class="pequeno suave">La prioridad sale de lo fiable que fue su mejor regla en un examen con otros datos: "1 de cada 6,2" quiere decir que de cada 6,2 transferencias que marcó, una era blanqueo.</p>
+        <div class="piramide" id="piramide"></div>
+      </div>
+    </div>
+    <div class="rejilla dos" style="margin-top: 14px">
+      <div class="tarjeta">
+        <div class="fila entre"><h2 style="margin: 0">Empieza por aquí</h2><a href="/bandeja.html">Ver todos</a></div>
+        <p class="pequeno suave">Los cinco casos sin revisar que van primero en la bandeja.</p>
+        <div id="empezar"></div>
+      </div>
+      <div class="tarjeta">
+        <h2 id="titulo-mios">Tus casos en curso</h2>
+        <div id="mios"></div>
+        <h3>Cómo se trabaja un caso</h3>
+        <div class="pasos-guia" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+          <div><div class="num">1</div><b>Mira qué ha pasado</b><p class="pequeno suave">Las alertas y la red del dinero.</p></div>
+          <div><div class="num">2</div><b>Entiende el caso</b><p class="pequeno suave">El informe del asistente.</p></div>
+          <div><div class="num">3</div><b>Escribe el examen especial</b><p class="pequeno suave">Cuatro apartados, con borrador.</p></div>
+          <div><div class="num">4</div><b>Propón una decisión</b><p class="pequeno suave">La aprueba un responsable.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/hoy.js"></script>
+</body>
+</html>

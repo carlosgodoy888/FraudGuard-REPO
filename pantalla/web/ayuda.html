@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Cómo funciona</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <div id="cabecera"></div>
+  <main style="max-width: 1100px">
+    <div class="titulo-pagina"><div><h1>Cómo funciona</h1><p>Qué hace la pantalla, qué hace el asistente y qué busca cada regla.</p></div></div>
+    <div class="tarjeta">
+      <h2>De las transferencias a la decisión</h2>
+      <div class="tubo-proceso">
+        <div><b>1. Transferencias</b><p class="pequeno suave">12 días del banco. La pantalla no sabe cuáles son blanqueo.</p></div>
+        <div><b>2. Doce reglas</b><p class="pequeno suave">Buscan formas típicas de blanqueo. Cada aviso es una alerta.</p></div>
+        <div><b>3. Casos</b><p class="pequeno suave">Todas las alertas de una cuenta forman un caso.</p></div>
+        <div><b>4. Bandeja</b><p class="pequeno suave">Arriba, los casos cuya regla fue más fiable en un examen con otros datos.</p></div>
+        <div><b>5. Personas</b><p class="pequeno suave">La analista estudia y propone; un responsable distinto decide.</p></div>
+      </div>
+      <h3>Cada día</h3>
+      <p class="pequeno">La pantalla recorre los datos día a día con el botón "Pasar al día siguiente". Cada día ordena la bandeja solo con lo que ha llegado hasta entonces, sin saber lo que pasará después. Si una cuenta vigilada vuelve a saltar, su caso sale el primero.</p>
+      <h3>El asistente</h3>
+      <p class="pequeno">"Explicar el caso" ordena los hechos con plantillas, una por regla. No usa inteligencia artificial: no puede inventar nada y con los mismos hechos dice siempre lo mismo. Antes de enseñar el informe, un comprobador busca cada cuenta, importe, fecha, plazo y número en los hechos del caso; si falta alguno, no lo enseña. Comprueba que cada dato existe en el caso, no que esté bien atribuido: por eso lo que concluye lo revisa una persona.</p>
+      <h3>El registro</h3>
+      <p class="pequeno">Todo lo que se hace queda apuntado con quién, cuándo y qué cambió. Cada apunte lleva una huella calculada con el anterior: si alguien cambia uno antiguo, la cadena se rompe y se ve dónde.</p>
+    </div>
+    <h2 style="margin-top: 22px">Las doce reglas</h2>
+    <p class="pequeno suave">Aprobadas: encontraron más blanqueo que el azar en todos sus exámenes y deciden el orden. En observación (con borde discontinuo): se enseñan con su motivo, pero no suben un caso.</p>
+    <div class="rejilla dos" id="reglas"></div>
+    <h2 style="margin-top: 22px">Lo que dice la norma</h2>
+    <div class="rejilla dos" id="legales"></div>
+    <h2 style="margin-top: 22px">Glosario</h2>
+    <div class="tarjeta"><dl class="glosario" id="glosario"></dl></div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    (async () => {
+      try { await FG.cabecera("ayuda"); } catch (e) { document.getElementById("cabecera").innerHTML = '<header class="cabecera"><div class="fila-1"><a class="logo" href="/index.html"><span class="escudo">FG</span>FraudGuard</a></div></header>'; }
+      const r = await FG.get("/api/reglas");
+      document.getElementById("reglas").innerHTML = r.reglas.map((x) => {
+        const obs = x.estado !== "aprobada";
+        const examen = obs ? `En observación: ${FG.esc(x.motivo)}`
+          : `En el examen de HI-Large marcó ${FG.numero(x.marcadas_examen)} transferencias y acertó ${FG.numero(x.aciertos_examen)}: 1 de cada ${FG.numero(x.de_cada, x.de_cada % 1 ? 1 : 0)}.`;
+        return `<div class="regla-ayuda ${obs ? "obs" : ""}"><div class="dibujo-patron" style="padding: 8px">${FG.dibujo(x.nombre, 74)}</div>
+          <div><b>${FG.esc(FG.corto(x.nombre))}</b> <span class="pequeno suave">${x.nombre} · ${FG.esc(x.titulo)}</span>
+          <p class="pequeno" style="margin-top: 4px">${FG.esc(x.ficha.que_busca)}</p>
+          <p class="pequeno suave">${FG.esc(x.ficha.por_que)}</p>
+          <p class="pequeno"><b>${examen}</b></p></div></div>`;
+      }).join("");
+      document.getElementById("legales").innerHTML = r.legales.map((l) => `<div class="tarjeta"><b>${FG.esc(l.titulo)}</b>
+        <div class="pequeno suave">${l.id} · ${FG.esc(l.fuente)}</div><p class="pequeno" style="margin-top: 6px">${FG.esc(l.texto)}</p>
+        <p class="pequeno suave">${FG.esc(l.comprobado)}</p></div>`).join("");
+      document.getElementById("glosario").innerHTML = r.glosario.map((g) => `<dt>${FG.esc(g.termino)}</dt><dd>${FG.esc(g.texto)}</dd>`).join("");
+    })();
+  </script>
+</body>
+</html>

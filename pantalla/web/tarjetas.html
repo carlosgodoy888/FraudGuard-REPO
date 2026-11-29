@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Tarjetas</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <div id="cabecera"></div>
+  <main>
+    <div class="titulo-pagina">
+      <div><h1>Tarjetas: un caso con etiquetas reales</h1>
+        <p>Una parte aparte del trabajo, para poner en contexto la pantalla de blanqueo. Sus resultados no se comparan con los de blanqueo.</p></div>
+    </div>
+
+    <div class="tarjetas-hero">
+      <div class="tarjeta" id="t-porque">
+        <h2>Por qué hay una parte de tarjetas</h2>
+        <p>En blanqueo no hay datos reales con la respuesta: lo que se comunica al SEPBLAC es confidencial y son sospechas, no casos probados. Por eso las reglas de esta pantalla se han hecho y medido con un simulador.</p>
+        <p>Con las tarjetas sí la hay: el titular reconoce la compra o la reclama. Eso permite enseñar, con datos reales, cómo se construye, se elige y se explica un modelo que aprende de ejemplos ya resueltos (aprendizaje supervisado).</p>
+        <p class="suave" style="margin: 0">Son problemas distintos y con datos distintos. Lo que comparten es la forma de trabajar: elegir sin mirar la prueba, abrir la prueba una sola vez, medir frente al azar y explicar cada alerta.</p>
+      </div>
+      <div class="tarjeta" id="t-cifras"><p class="suave">Cargando...</p></div>
+    </div>
+
+    <div class="tarjeta" style="margin-top: 14px" id="t-revisan">
+      <h2>Tarjetas y blanqueo no se revisan igual</h2>
+      <div class="tabla-marco" style="box-shadow: none"><table class="comparar">
+        <thead><tr><th></th><th>Tarjetas</th><th>Blanqueo (esta pantalla)</th></tr></thead>
+        <tbody>
+          <tr><th>Quién avisa</th><td>Un modelo, compra a compra</td><td>Las reglas, y las alertas se juntan por cuenta</td></tr>
+          <tr><th>Cómo se comprueba</th><td>Preguntando al titular si reconoce la compra</td><td>Con los datos y pidiendo información dentro del banco</td></tr>
+          <tr><th>¿Se avisa al cliente?</th><td>Sí, es lo primero</td><td>No, nunca (Ley 10/2010, artículo 24)</td></tr>
+          <tr><th>Rapidez</th><td>Segundos o minutos</td><td>Días</td></tr>
+          <tr><th>¿Se llega a saber la respuesta?</th><td>Sí: el titular la confirma, y sirve para volver a entrenar</td><td>Casi nunca: lo que se comunica son sospechas</td></tr>
+          <tr><th>Qué se decide</th><td>Bloquear la tarjeta o dejar pasar la compra</td><td>Archivar, vigilar la cuenta o comunicarla al SEPBLAC</td></tr>
+        </tbody></table></div>
+    </div>
+
+    <div class="rejilla dos" style="margin-top: 14px">
+      <div class="tarjeta" id="t-datos">
+        <h2>Los datos</h2>
+        <p>Los de la ULB (Universidad Libre de Bruselas), publicados en Kaggle: 284.807 compras con tarjeta de clientes europeos en dos días de septiembre de 2013. Solo 492 son fraude, menos del 0,2 %.</p>
+        <p>Sin las compras repetidas quedan 283.726, repartidas por orden de tiempo:</p>
+        <div class="reparto"><div style="flex: 170235; background: #2e6fbf">Diseño</div><div style="flex: 56745; background: #6b93c9">Ajuste</div><div style="flex: 56746; background: #1f3a5f">Prueba</div></div>
+        <table class="pequeno" style="margin-top: 8px"><thead><tr><th></th><th class="num">Compras</th><th class="num">Fraudes</th><th>Para qué</th></tr></thead><tbody>
+          <tr><td>Diseño</td><td class="num">170.235</td><td class="num">342</td><td>Entrenar los candidatos</td></tr>
+          <tr><td>Ajuste</td><td class="num">56.745</td><td class="num">57</td><td>Elegir uno</td></tr>
+          <tr><td>Prueba</td><td class="num">56.746</td><td class="num">74</td><td>Medirlo, una sola vez</td></tr></tbody></table>
+        <p class="pequeno suave" style="margin-top: 8px">El modelo ve 28 variables, de V1 a V28, que la ULB entrega transformadas y sin nombre para proteger a los clientes, y el importe. No ve la hora: con solo dos días se mezclaría con el día.</p>
+      </div>
+      <div class="tarjeta" id="t-eleccion"><p class="suave">Cargando...</p></div>
+    </div>
+
+    <div class="tarjeta" style="margin-top: 14px" id="t-prueba"><p class="suave">Cargando...</p></div>
+    <div class="tarjeta" style="margin-top: 14px" id="t-shap"><p class="suave">Cargando...</p></div>
+
+    <div class="rejilla dos" style="margin-top: 14px">
+      <div class="tarjeta">
+        <h2>Lo que no se puede saber</h2>
+        <ul class="pequeno">
+          <li>Como V1 a V28 no tienen nombre, SHAP dice qué variable pesa, pero no qué significa. En un banco se verían el comercio, el país o el canal.</li>
+          <li>La ULB calculó esas variables con todas las compras, también las de la prueba: es una pequeña fuga de información de origen que no se puede arreglar.</li>
+          <li>Son dos días de 2013. Sirven para enseñar el método, no para sacar conclusiones sobre el fraude de hoy.</li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h2>Y en la pantalla de blanqueo</h2>
+        <p class="pequeno">Aquí el modelo aprende de las respuestas. En blanqueo, las reglas las escriben personas a partir de las formas conocidas de mover el dinero, y no usan etiquetas al aplicarse: por eso cada alerta se puede leer y explicar con sus hechos.</p>
+        <p class="pequeno">En las dos partes decide una persona. <a href="/ayuda.html">Cómo funcionan las reglas</a> · <a href="/bandeja.html">Ir a la bandeja</a></p>
+      </div>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/tarjetas.js"></script>
+</body>
+</html>

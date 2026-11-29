@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard · Registro</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <div id="cabecera"></div>
+  <main>
+    <div class="titulo-pagina"><div><h1>Registro</h1><p>Todo lo que se hace en la pantalla queda aquí, con quién, cuándo y qué había antes y después. Cada apunte lleva una huella
+      calculada con su contenido y con la del anterior: si alguien cambia un apunte antiguo, la cadena se rompe y se ve dónde.</p></div></div>
+    <div id="estado" class="tarjeta" style="margin-bottom: 14px"></div>
+    <div class="tabla-marco"><table>
+      <thead><tr><th class="num">N.º</th><th>Cuándo</th><th>Día de los datos</th><th>Quién</th><th>Caso</th><th>Qué</th><th>Antes</th><th>Después</th><th>Huella</th></tr></thead>
+      <tbody id="filas"></tbody></table></div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    const cambio = (v) => !v ? "" : Object.entries(v).map(([k, x]) => `<b>${FG.esc(k)}</b>: ${FG.esc(typeof x === "string" && x.length > 100 ? x.slice(0, 100) + "…" : x)}`).join("<br>");
+    async function cargar() {
+      const r = await FG.get("/api/registro");
+      const c = r.cadena;
+      document.getElementById("estado").innerHTML = c.integro
+        ? `<span class="cadena-bien">✓ Cadena íntegra: ${FG.numero(c.filas)} apuntes comprobados.</span>`
+        : `<span class="cadena-mal">✗ La cadena se rompe en el apunte ${c.rota_en}: ${FG.esc(c.motivo)}.</span>`;
+      document.getElementById("filas").innerHTML = r.filas.map((f) => `<tr>
+        <td class="num">${f.id}</td><td class="pequeno">${f.momento.replace("T", " ")}</td><td>${f.dia ? FG.diaCorto(f.dia) : ""}</td>
+        <td>${FG.esc(f.nombre)}</td><td>${f.caso ? `<a href="/caso.html?id=${f.caso}">${f.caso}</a>` : ""}</td><td>${FG.esc(f.accion)}</td>
+        <td class="pequeno">${cambio(f.antes)}</td><td class="pequeno">${cambio(f.despues)}</td>
+        <td class="mono pequeno" title="${f.huella}">${f.huella.slice(0, 10)}…</td></tr>`).join("");
+    }
+    FG.cabecera("registro", cargar).then(cargar).then(() => FG.visitaPagina("registro", [
+      { sel: "#estado", titulo: "La cadena", texto: "Cada apunte guarda una huella calculada con su contenido y con la huella anterior. Si alguien cambiara un apunte antiguo, la cadena se rompería y se vería aquí." },
+      { sel: "#filas tr", titulo: "Todo queda apuntado", texto: "Quién hizo qué, cuándo, en qué día de los datos y qué había antes y después." },
+    ]));
+  </script>
+</body>
+</html>
