@@ -25,7 +25,7 @@ async function detalle() {
   const caja = document.getElementById("detalle");
   if (!p) { caja.innerHTML = ""; return; }
   caja.innerHTML = '<div class="tarjeta suave">Cargando...</div>';
-  const [ficha, inf] = await Promise.all([FG.get(`/api/casos/${p.caso}`), FG.post(`/api/casos/${p.caso}/explicar`)]);
+  const [ficha, inf] = await Promise.all([FG.get(`/api/casos/${p.caso}`), FG.post(`/api/casos/${p.caso}/explicar?apuntar=0`)]);
   const o = FG.OPCIONES[p.opcion], c = ficha.caso, avisos = ficha.trabajo.avisos;
   const campos = [["hechos", "Hechos analizados"], ["coherencia", "¿Coherente con lo que se sabe del cliente?"],
                   ["informacion", "Información o documentos que se pedirían"], ["conclusion", "Conclusión"]];

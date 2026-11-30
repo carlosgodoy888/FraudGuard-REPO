@@ -202,9 +202,10 @@ def _gestiones(trabajo):
     return lineas or ["- Ninguna todavía."]
 
 
-def _alerta_a_alerta(ficha):
+def _alerta_a_alerta(ficha, reglas):
     alertas = _por_alerta(ficha)
-    lineas = [f"- {formato.momento(a['momento'])} ({a['regla']}): {texto}" for a, texto, _ in alertas[:MAX_OPERACIONES]]
+    lineas = [f"- {formato.momento(a['momento'])} ({reglas[a['regla']]['titulo'].lower()}): {texto}"
+              for a, texto, _ in alertas[:MAX_OPERACIONES]]
     if ficha["total_alertas"] > len(lineas):
         lineas.append(f"- Y {_veces(ficha['total_alertas'] - len(lineas), 'alerta')} más, en el expediente.")
     return lineas
@@ -225,6 +226,12 @@ def comunicacion(ficha, reglas, trabajo):
         antes = [f"Lo que hacía en los {perfil['dias_de_historia']} días anteriores a su primera alerta: envió "
                  f"{perfil['envios']} transferencias ({medio} de media) a {perfil['destinos_distintos']} cuentas y recibió "
                  f"{perfil['recibos']} de {perfil['ordenantes_distintos']}."]
+    if caso.get("nivel"):
+        mejor = reglas[orden[0]]
+        prioridad = (f"{caso['nivel']}. Su regla más fiable ({mejor['titulo'].lower()}) acertó 1 de cada "
+                     f"{formato.numero(mejor['de_cada'], 1)} transferencias que marcó en un examen con otros datos")
+    else:
+        prioridad = "en observación. Solo tiene reglas en observación"
     a = c["apartados"]
     texto = [
         c["titulo"].upper(), c["aviso"], "",
@@ -236,10 +243,10 @@ def comunicacion(ficha, reglas, trabajo):
         a["d"], *_gestiones(trabajo), "",
         a["e"], "Lo que han visto las reglas:",
         *[f"- {f}" for f, r in en_pocas_palabras(ficha, orden) if r],
-        "Alerta a alerta:", *_alerta_a_alerta(ficha),
+        "Alerta a alerta:", *_alerta_a_alerta(ficha, reglas),
         "Hechos analizados (apartado 1 del examen especial):", _apartado(exp.get("hechos")),
         "Conclusión del examen especial:", _apartado(exp.get("conclusion")), "",
-        a["f"], f"- Prioridad del caso: {caso.get('nivel') or 'en observación'}. {caso['motivo']}.",
+        a["f"], f"- Prioridad del caso: {prioridad}.",
         "- Datos simulados (IBM AMLworld): no corresponden a personas reales.", "",
         c["cierre"],
     ]

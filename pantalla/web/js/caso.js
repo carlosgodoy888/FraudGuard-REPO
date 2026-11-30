@@ -249,7 +249,7 @@ function pintarVista() {
     FGRed.cronologia(caja, ficha.transferencias, ficha.alertas, caso, elegida);
   } else if (vista === "transferencias") {
     const cuenta = (c) => `${FG.nombre(c, ficha.nombres)} <span class="cu pequeno">${FG.esc(c)}</span>`;
-    caja.innerHTML = `<p class="pequeno suave">Las ${FG.numero(ficha.transferencias.length)} transferencias que justifican las alertas, en dólares como en los datos.
+    caja.innerHTML = `<p class="pequeno suave">Las ${FG.numero(ficha.transferencias.length)} transferencias que justifican las alertas. El importe va en dólares y la columna Moneda dice en qué moneda se pagó.
         ${resaltadas.size ? "Resaltadas, las de la alerta o el dato elegido." : ""}</p>
       <div class="tabla-marco" style="max-height: 520px"><table>
         <thead><tr><th>Cuándo</th><th>Sale de</th><th>Llega a</th><th class="num">Importe</th><th>Moneda</th><th>Forma de pago</th></tr></thead>

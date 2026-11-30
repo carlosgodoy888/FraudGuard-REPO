@@ -159,10 +159,11 @@ def ficha(caso: int, s=Depends(sesion), db=Depends(conexion)):
 
 
 @app.post("/api/casos/{caso}/explicar")
-def explicar(caso: int, request: Request, s=Depends(sesion), db=Depends(conexion)):
+def explicar(caso: int, request: Request, apuntar: bool = True, s=Depends(sesion), db=Depends(conexion)):
     ficha = _ficha(db, s, caso)
     informe = plantillas.informe(ficha, casos.reglas(db))
-    trabajo.informe_pedido(db, s["espacio"], s["dia"], s["usuario"], caso)
+    if apuntar:
+        trabajo.informe_pedido(db, s["espacio"], s["dia"], s["usuario"], caso)
     # La tarea trampa de la prueba con usuarios (RNF8): solo en sus espacios y solo en el primer caso
     if prueba.es_prueba(s["espacio"]) and caso == prueba.caso_trampa(db, request.app.state.info["dias"]):
         trampa = prueba.poner_trampa(informe, ficha)

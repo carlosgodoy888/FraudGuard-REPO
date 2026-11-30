@@ -62,7 +62,7 @@ const VISITA = [
   { sel: ".dias", titulo: "Los 12 días", texto: "En azul, los que ya han pasado; en blanco, hoy; con interrogación, los que todavía no han llegado." },
   { sel: "#pasar", titulo: "Pasar al día siguiente", texto: "Cuando acabes con un día, pulsa aquí: llegan las alertas del día siguiente y la bandeja se ordena otra vez." },
   { sel: "#cifras", titulo: "El día de un vistazo", texto: "Cuántas alertas han llegado hoy, cuántos casos son nuevos y cuántos tienes en marcha." },
-  { sel: "#piramide", titulo: "Prioridad", texto: "Alta, media o baja según lo que acertó su mejor regla en un examen con otros datos: \"1 de cada 6\" quiere decir que de cada 6 transferencias que marcó, una era blanqueo. Pulsa una barra para ver esos casos." },
+  { sel: "#piramide", titulo: "Prioridad", texto: "Alta, media o baja según lo que acertó su mejor regla en un examen con otros datos: \"1 de cada 6,2\" quiere decir que de cada 6,2 transferencias que marcó, una era blanqueo. Pulsa una barra para ver esos casos." },
   { sel: "#empezar", titulo: "Empieza por aquí", texto: "Los cinco casos sin revisar que van primero en la bandeja. Pulsa uno para abrirlo." },
   { sel: '.cabecera nav a[href="/bandeja.html"]', titulo: "La bandeja", texto: "Todos los casos de hoy, de más a menos prioridad, con filtros y buscador." },
   { sel: "#ver-guia", titulo: "Esta guía", texto: "Cada página tiene la suya. Vuelve a verla cuando quieras con este botón." },

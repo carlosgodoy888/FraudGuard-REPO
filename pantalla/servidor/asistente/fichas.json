@@ -13,7 +13,7 @@
       "indicador": "El catálogo no lo recoge como tal.",
       "indicador_pendiente": false,
       "en_sencillo": "el dinero va y vuelve entre dos cuentas",
-      "en_pocas_palabras": "envió dinero a otra cuenta y se lo devolvieron casi entero en menos de 24 h",
+      "en_pocas_palabras": "envió dinero a otra cuenta y le devolvieron un importe parecido en menos de 24 h",
       "al_cliente": [
         "devolucion"
       ],
@@ -342,7 +342,7 @@
     {
       "id": "FG-12",
       "termino": "Perfil de la cuenta",
-      "texto": "Lo que hizo la cuenta en los 7 días anteriores a su primera alerta: cuánto envió y recibió, a cuántas cuentas, con qué formas de pago y en qué monedas. Se calcula sin etiquetas."
+      "texto": "Lo que hizo la cuenta en los 7 días anteriores a su primera alerta, o en los que haya si son menos: cuánto envió y recibió, a cuántas cuentas, con qué formas de pago y en qué monedas. Se calcula sin etiquetas."
     },
     {
       "id": "FG-13",
