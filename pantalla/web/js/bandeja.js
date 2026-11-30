@@ -1,6 +1,6 @@
 // La bandeja: los casos del día, ordenados por prioridad, con sus filtros y sus páginas.
 let reglas = {};
-const filtro = { apartado: "bandeja", estado: "abiertos", prioridad: "", regla: "", cuenta: "", pagina: 1 };
+const filtro = { apartado: "bandeja", estado: "nuevo", prioridad: "", regla: "", cuenta: "", pagina: 1 };
 
 function fila(c) {
   const asignado = c.asignado ? `<div class="suave pequeno">${FG.esc(FG.USUARIOS[c.asignado] || c.asignado)}</div>` : "";
@@ -27,8 +27,7 @@ async function cargar() {
   document.getElementById("resumen-dia").textContent = obs
     ? "Casos que solo tienen alertas de reglas en observación: se enseñan aparte porque esas reglas aún no deciden el orden."
     : `Hoy han llegado ${FG.numero(k.alertas_hoy)} alertas y ${FG.numero(k.casos_nuevos_hoy)} casos nuevos. Van primero los que más merece mirar; pulsa uno para estudiarlo.`;
-  const cerrados = (e.archivar || 0) + (e.seguimiento || 0) + (e.comunicar || 0);
-  const pestanas = [["abiertos", "Por revisar", k.bandeja - cerrados - (e.reincidente || 0)], ["en estudio", "En estudio", e["en estudio"] || 0],
+  const pestanas = [["nuevo", "Por revisar", e.nuevo || 0], ["en estudio", "En estudio", e["en estudio"] || 0],
     ["esperando información", "Esperando información", e["esperando información"] || 0], ["propuesto", "Propuestos", e.propuesto || 0],
     ["devuelto", "Devueltos", e.devuelto || 0], ["archivar", "Archivados", e.archivar || 0], ["seguimiento", "Vigiladas", e.seguimiento || 0],
     ["comunicar", "Comunicados", e.comunicar || 0]];
@@ -55,7 +54,7 @@ async function cargar() {
 (async () => {
   try { Object.assign(filtro, JSON.parse(sessionStorage.getItem("fg_bandeja") || "{}")); } catch (e) {}
   const ancla = location.hash.slice(1);
-  if (["alta", "media", "baja"].includes(ancla)) Object.assign(filtro, { apartado: "bandeja", prioridad: ancla, estado: "abiertos", pagina: 1 });
+  if (["alta", "media", "baja"].includes(ancla)) Object.assign(filtro, { apartado: "bandeja", prioridad: ancla, estado: "nuevo", pagina: 1 });
   if (ancla === "observacion") Object.assign(filtro, { apartado: "observacion", prioridad: "", pagina: 1 });
   await FG.cabecera("bandeja", () => { filtro.pagina = 1; cargar(); });
   reglas = await FG.reglas();

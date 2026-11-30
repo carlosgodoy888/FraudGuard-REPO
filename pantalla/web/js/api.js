@@ -228,17 +228,22 @@ const FG = {
     const quien = s.papel === "responsable"
       ? "Eres Jorge, responsable de prevención del blanqueo. Las analistas te mandan sus propuestas y tú las apruebas o las devuelves."
       : "Eres Lucía, analista de prevención del blanqueo en un banco. Cada día llegan alertas: la pantalla las junta en casos y te los ordena.";
+    const pasos = s.papel === "responsable"
+      ? [["Abre las propuestas", "En Pendientes de decidir están las que te mandan las analistas."],
+         ["Mira qué proponen", "La salida, el motivo y el examen especial, con lo que dice el asistente al lado."],
+         ["Comprueba que encaja", "Si el examen cita un dato que no está en los hechos del caso, la pantalla te avisa."],
+         ["Aprueba o devuelve", "Para devolver hace falta un comentario. Nadie decide sobre una propuesta suya."]]
+      : [["Elige un caso", "En la bandeja, los de arriba son los que más merece la pena mirar."],
+         ["Mira qué ha pasado", "Cada alerta trae su dibujo y su frase. La red enseña por dónde va el dinero."],
+         ["Entiéndelo y escríbelo", "El asistente ordena los hechos y te deja un borrador del examen especial."],
+         ["Propón una decisión", "Archivar, vigilar la cuenta o comunicarla al SEPBLAC. Decide otra persona."]];
     const velo = document.createElement("div");
     velo.className = "velo";
     velo.innerHTML = `<div class="guia" role="dialog" aria-label="Cómo funciona">
       <h1>Cómo se trabaja en FraudGuard</h1>
       <p class="suave">${quien}</p>
-      <div class="pasos-guia" style="margin: 16px 0">
-        <div><div class="num">1</div><b>Elige un caso</b><p class="pequeno suave">En la bandeja, los de arriba son los que más merece la pena mirar.</p>${FG.dibujo("R07", 64)}</div>
-        <div><div class="num">2</div><b>Mira qué ha pasado</b><p class="pequeno suave">Cada alerta trae su dibujo y su frase. La red enseña por dónde va el dinero.</p>${FG.dibujo("R01", 64)}</div>
-        <div><div class="num">3</div><b>Entiéndelo y escríbelo</b><p class="pequeno suave">El asistente ordena los hechos y te deja un borrador del examen especial.</p>${FG.dibujo("R11", 64)}</div>
-        <div><div class="num">4</div><b>Propón una decisión</b><p class="pequeno suave">Archivar, vigilar la cuenta o comunicarla al SEPBLAC. Decide otra persona.</p>${FG.dibujo("R13", 64)}</div>
-      </div>
+      <div class="pasos-guia" style="margin: 16px 0">${pasos.map(([titulo, texto], i) =>
+        `<div><div class="num">${i + 1}</div><b>${titulo}</b><p class="pequeno suave">${texto}</p>${FG.dibujo(["R07", "R01", "R11", "R13"][i], 64)}</div>`).join("")}</div>
       <p class="pequeno suave">La pantalla avanza día a día con el botón de arriba. Nunca sabe qué transferencias son blanqueo: quien decide es siempre una persona.</p>
       <div class="fila entre" style="margin-top: 10px"><a href="/ayuda.html">Saber más</a>
         <div class="fila">${primeraVez ? '<button id="sin-visita">Saltar la guía</button>' : ""}

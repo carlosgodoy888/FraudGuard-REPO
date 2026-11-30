@@ -688,7 +688,7 @@ function pasoProponer() {
     // Confirmación en la propia página, sin ventanas emergentes
     document.getElementById("zona-proponer").innerHTML = `<span>¿Enviar "<b>${FG.esc(OPCIONES[opcion].titulo)}</b>" a un responsable?</span>
       <button class="principal" id="si">Sí, enviar</button><button id="no">Cancelar</button>`;
-    document.getElementById("no").onclick = () => pasoProponer();
+    document.getElementById("no").onclick = () => { pasoProponer(); document.querySelector(`.opcion[data-opcion="${opcion}"]`).click(); document.getElementById("motivo").value = motivo; };
     document.getElementById("si").onclick = async () => {
       try {
         ficha.trabajo = await FG.post(`/api/casos/${id}/propuesta`, { opcion, motivo });

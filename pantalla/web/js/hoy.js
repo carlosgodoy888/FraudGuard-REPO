@@ -17,14 +17,13 @@ async function cargar() {
   const i = s.dias.indexOf(s.dia);
   document.getElementById("titulo").textContent = `Hoy es ${FG.diaLargo(s.dia)}`;
   document.getElementById("subtitulo").textContent = `Día ${i + 1} de ${s.dias.length} de los datos. Esto es lo que ha llegado hasta hoy.`;
-  const abiertos = k.bandeja - (k.estados.archivar || 0) - (k.estados.seguimiento || 0) - (k.estados.comunicar || 0) - (k.estados.reincidente || 0);
   const cuarta = s.papel === "responsable"
     ? `<div class="cifra clic ${h.pendientes ? "alerta-roja" : ""}" onclick="location.href='/pendientes.html'"><div class="etiqueta">Propuestas que esperan decisión</div><div class="valor">${FG.numero(h.pendientes)}</div><div class="nota">Tú las apruebas o las devuelves</div></div>`
     : `<div class="cifra clic" onclick="location.href='/bandeja.html'"><div class="etiqueta">Tus casos en curso</div><div class="valor">${FG.numero(h.mios.length)}</div><div class="nota">Los que estás estudiando</div></div>`;
   document.getElementById("cifras").innerHTML = `
     <div class="cifra"><div class="etiqueta">Alertas que han llegado hoy</div><div class="valor">${FG.numero(k.alertas_hoy)}</div><div class="nota">De las 12 reglas</div></div>
     <div class="cifra"><div class="etiqueta">Casos nuevos hoy</div><div class="valor">${FG.numero(k.casos_nuevos_hoy)}</div><div class="nota">Cuentas que saltan por primera vez</div></div>
-    <div class="cifra clic" onclick="location.href='/bandeja.html'"><div class="etiqueta">Casos por revisar</div><div class="valor">${FG.numero(abiertos)}</div><div class="nota">Abiertos en la bandeja</div></div>
+    <div class="cifra clic" onclick="location.href='/bandeja.html'"><div class="etiqueta">Casos por revisar</div><div class="valor">${FG.numero(k.estados.nuevo)}</div><div class="nota">Sin empezar, en la bandeja</div></div>
     ${cuarta}`;
   document.getElementById("vuelven").innerHTML = h.reincidentes.length ? `<div class="aviso-rojo">
       <h2>${h.reincidentes.length === 1 ? "Una cuenta vigilada ha vuelto a saltar" : `${h.reincidentes.length} cuentas vigiladas han vuelto a saltar`}</h2>
